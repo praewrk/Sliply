@@ -321,6 +321,8 @@ function extractSlip(raw, roi={}){
   if(refCodeMatch)ref=refCodeMatch[1];
  }
 
+ const isGWalletTopup=/เติมเงิน\s*G-?Wallet|\(G-?WALLET\)|G-?Wallet\s*15\s*(?:หลัก|Kan)/i.test(norm(text));
+
  const recipientLabels=/(?:ผู้รับเงิน|ชื่อผู้รับ|บัญชีผู้รับ|ชำระให้|ไปยัง|Merchant|Recipient)/i;
  for(let i=0;i<lines.length;i++){
   const x=lines[i];
@@ -334,7 +336,7 @@ function extractSlip(raw, roi={}){
  const partySrc=[roi.partiesText,roi.bodyText,raw].filter(Boolean).join('\n');
  const partyLines=partySrc.normalize('NFC').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
  const maskedAcctRe=/^(?=.*[xX*])(?:[xX*\d]{1,8}-){1,4}[xX*\d]{1,10}$/;
- const noiseNameRe=/^(?:\[.*\]|โอนเงินสำเร็จ|รายการสำเร็จ|จำนวนเงิน|ค่าธรรมเนียม|หมายเลขอ้างอิง|สแกนตรวจสอบ|krungsri|กรุงศรี|mufg|\d[\d.,\s:\/-]*|thb)$/i;
+ const noiseNameRe=/^(?:\[.*\]|โอนเงินสำเร็จ|เติมเงินสำเร็จ|รายการสำเร็จ|จำนวนเงิน|ค่าธรรมเนียม|หมายเลขอ้างอิง|สแกนตรวจสอบ|krungsri|กรุงศรี|krungthai|กรุงไทย|mufg|\d[\d.,\s:\/-]*|thb)$/i;
  const parties=[];
  for(let idx=0;idx<partyLines.length;idx++){
   const cleanedAcct=norm(partyLines[idx]).replace(/\s+/g,'');
@@ -349,11 +351,17 @@ function extractSlip(raw, roi={}){
   }
  }
  if(parties.length>=1)sender=parties[0].name;
- if(!merchant&&parties.length>=2)merchant=parties[1].name;
- else if(!merchant&&parties.length===1)merchant=parties[0].name;
+ if(!sender){
+  const personLine=lines.map(cleanPartyName).find(x=>/^(?:นาย|นาง|น\.ส\.|นส\.)\s*\S+/i.test(x));
+  if(personLine)sender=personLine;
+ }
 
- if(!merchant){
-  const candidates=lines.map(cleanPartyName).filter(x=>/(?:ร้าน|คาเฟ่|coffee|cafe|mezzo|amazon|7.eleven|lotus|grab|tungngernshop|นาย|นาง|น\.ส\.|บริษัท|หจก\.)/i.test(x)&&!/(?:เลขที่|รหัส|ค่าธรรมเนียม|scan to pay|สแกนตรวจสอบ)/i.test(x));
+ if(isGWalletTopup){
+  merchant='เติมเงิน G-Wallet';
+ }else if(!merchant&&parties.length>=2){
+  merchant=parties[1].name;
+ }else if(!merchant){
+  const candidates=lines.map(cleanPartyName).filter(x=>/(?:ร้าน|คาเฟ่|coffee|cafe|mezzo|amazon|7.eleven|lotus|grab|tungngernshop|บริษัท|หจก\.)/i.test(x)&&!/(?:เลขที่|รหัส|ค่าธรรมเนียม|scan to pay|สแกนตรวจสอบ)/i.test(x));
   merchant=candidates[0]||'';
  }
 
@@ -362,6 +370,7 @@ function extractSlip(raw, roi={}){
  else if(/grab|taxi|bts|mrt|รถไฟ/i.test(merchant))category='เดินทาง';
  else if(/lotus|big c|makro|supermarket/i.test(merchant))category='ของใช้/ซูเปอร์มาร์เก็ต';
  else if(/7.eleven|เซเว่น/i.test(merchant))category='ซื้อของ';
+ else if(/wallet|เติมเงิน/i.test(merchant))category='โอนเงิน';
 
  return {date,time,amount,fee,merchant,sender,ref,category,dateEstimated};
 }
@@ -612,3 +621,4 @@ async function scanOCR(range=null){
  finally{button.disabled=false}
 }
 </script></body></html>
+```[cite: 2, 3]
