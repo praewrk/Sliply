@@ -60,6 +60,28 @@ async function syncRecordsToSheet(records){
   });
  }catch(e){console.warn('Google Sheet sync failed',e)}
 }
+async function deleteRecordFromSheet(record){
+ if(!record||!sheetSyncConfig.sheetUrl||!sheetSyncConfig.gatewayUrl)return;
+ try{
+  await fetch(sheetSyncConfig.gatewayUrl,{
+   method:'POST',
+   mode:'no-cors',
+   headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({
+    action:'delete',
+    token:sheetSyncConfig.token||'',
+    sheetUrl:sheetSyncConfig.sheetUrl,
+    item:{
+     id:record.id||'',
+     ref:record.ref||'',
+     date:record.date||'',
+     amount:record.amount||0,
+     name:record.name||''
+    }
+   })
+  });
+ }catch(e){console.warn('Google Sheet delete failed',e)}
+}
 async function pullRecordsFromSheet(){
  const sheetUrl=(document.getElementById('gsSheetUrl')?.value||'').trim()||sheetSyncConfig.sheetUrl;
  const gatewayUrl=(document.getElementById('gsGatewayUrl')?.value||'').trim()||sheetSyncConfig.gatewayUrl;
@@ -312,7 +334,7 @@ let period='month',filter='all';const baht=n=>'฿'+n.toLocaleString('th-TH',{ma
 function closeEdit(){editingId=null;document.getElementById('editOverlay').classList.remove('show')}
 function openEdit(id){renderSettings();const x=data.find(t=>String(t.id)===String(id));if(!x)return;editingId=id;document.getElementById('editName').value=x.name;document.getElementById('editAmount').value=x.amount;const select=document.getElementById('editCategory');if(![...select.options].some(o=>o.value===x.category)){const opt=document.createElement('option');opt.value=x.category;opt.textContent=x.category;select.appendChild(opt)}select.value=x.category;document.getElementById('editOverlay').classList.add('show')}
 async function saveEdit(){const x=data.find(t=>String(t.id)===String(editingId));if(!x)return;const name=document.getElementById('editName').value.trim(),value=Number(document.getElementById('editAmount').value),category=document.getElementById('editCategory').value;if(!name||!Number.isFinite(value)||value<0){alert('กรุณากรอกชื่อและยอดเงินให้ถูกต้อง');return}x.name=name;x.amount=value;x.category=category;try{await save();closeEdit()}catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}}
-async function update(id,action){const x=data.find(t=>String(t.id)===String(id));if(!x)return;if(action==='edit'){openEdit(id);return}if(action==='delete'&&!confirm('ลบรายการนี้ใช่หรือไม่?'))return;if(action==='delete')data=data.filter(t=>String(t.id)!==String(id));if(action==='exclude')x.excluded=!x.excluded;try{await save()}catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}}
+async function update(id,action){const x=data.find(t=>String(t.id)===String(id));if(!x)return;if(action==='edit'){openEdit(id);return}if(action==='delete'&&!confirm('ลบรายการนี้ใช่หรือไม่? (หากเชื่อม Google Sheet ระบบจะลบแถวที่ตรงกันในชีตด้วย)'))return;let deletedRecord=null;if(action==='delete'){deletedRecord={...x};data=data.filter(t=>String(t.id)!==String(id))}if(action==='exclude')x.excluded=!x.excluded;try{await save();if(deletedRecord)await deleteRecordFromSheet(deletedRecord)}catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}}
 function renderTrend(included,period,now){
  const toKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  const labels=[],values=[];
