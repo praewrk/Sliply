@@ -1,0 +1,442 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sliply V2 • Local AI</title><style>
+:root{--navy:#102b49;--green:#087f63;--bg:#f3f6f7;--text:#193148;--card:#fff;--muted:#738291}*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text)}.app{max-width:520px;margin:auto;min-height:100vh;padding:20px 18px 95px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:27px;font-weight:850;color:var(--navy)}.brand span{color:var(--green)}.pill{font-size:11px;color:#087f63;background:#ddf5ed;border-radius:20px;padding:6px 10px}.tabs{display:flex;background:#e8edef;padding:5px;border-radius:13px;margin:17px 0;gap:4px}.tabs button{flex:1}.tabs button.active,.primary{background:var(--green);color:white}.card{background:var(--card);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 4px 18px #132e4310}.hero{background:linear-gradient(125deg,#102b49,#144b56);color:white}.hero .amount{font-size:38px;font-weight:800;margin:10px 0}.muted{color:var(--muted);font-size:13px}.hero .muted{color:#c7dfdd}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{font-size:22px;font-weight:750}.positive{color:var(--green)}h2{font-size:22px;margin:18px 0 8px}h3{font-size:15px;margin:0 0 15px}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 13px;background:#e9eff1;color:var(--text)}button.active{background:var(--green);color:#fff}.primary{width:100%;font-weight:700;padding:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e9edef}.row:last-child{border-bottom:0}.row strong{font-size:15px}.row small{display:block;color:var(--muted);margin-top:3px}.money{white-space:nowrap;font-weight:800}.badge{background:#eef0f2;color:#687887;padding:3px 8px;border-radius:9px;font-size:11px}.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.actions button{font-size:12px;padding:7px}.danger{color:#b52b36;background:#fff0f1}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:flex;justify-content:space-around;background:#fff;border-top:1px solid #e5ebed;padding:9px 5px 14px;box-shadow:0 -5px 20px #17334b12}nav button{background:none;font-size:12px;display:grid;gap:4px;justify-items:center;color:#738291;padding:5px}nav button.active{background:var(--green);color:#fff;font-weight:800;border-radius:13px}nav button.active .icon{color:#fff}.dark nav button.active{background:#0b9675;color:#fff}nav .icon{font-size:23px}section{display:none}section.active{display:block}input,select{width:100%;border:1px solid #dce5e8;border-radius:11px;padding:11px;background:white;color:var(--text)}label{display:block;font-size:13px;margin:12px 0 5px}.chart{height:125px;display:flex;align-items:end;justify-content:space-around;gap:8px;border-bottom:1px solid #cbd7db;padding:5px 8px}.bar{flex:1;max-width:34px;border-radius:7px 7px 0 0;background:linear-gradient(#20ac8c,#8bdfcb)}.cat{margin:12px 0}.track{height:9px;background:#e8eeee;border-radius:9px;overflow:hidden;margin-top:5px}.fill{height:100%;background:var(--green)}.info{font-size:12px;color:#627888;line-height:1.7}.empty{padding:22px;text-align:center;color:#788997}.note{background:#e6f5ef;color:#176e59;border-radius:13px;padding:13px;font-size:13px}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toggle{display:flex;justify-content:space-between;align-items:center}.dark{--bg:#09192a;--text:#e8f1f5;--card:#132b40;--muted:#9ab0bf}.dark nav{background:#132b40;border-color:#264054}.dark button:not(.primary):not(.active){background:#244053;color:#e8f1f5}.dark input,.dark select{background:#183448;color:white;border-color:#345063}.dark .row{border-color:#345063}.dark .tabs{background:#193448}.dark .badge{background:#294559;color:#c4d6df}.dark .note{background:#164338;color:#b1f2d8}.dark .hero{background:linear-gradient(120deg,#1c4a68,#08694f)}
+.edit-overlay{position:fixed;inset:0;background:#0a223b88;display:none;align-items:center;justify-content:center;z-index:100;padding:18px}.edit-overlay.show{display:flex}.edit-panel{background:var(--card);color:var(--text);width:min(440px,100%);padding:22px;border-radius:18px;box-shadow:0 15px 55px #0004}.edit-buttons{display:flex;gap:10px;margin-top:20px}.edit-buttons button{flex:1}.edit-panel label{font-weight:650}</style></head><body><div class="app"><div class="top"><div class="brand">Slip<span>ly</span></div><span class="pill">LOCAL • ข้อมูลในเครื่อง</span></div><section id="dashboard" class="active"><h2><span data-i18n="dashboard">ภาพรวม</span> <button style="float:right;font-size:12px" onclick="openWidgets()">⚙ ปรับแต่ง</button></h2><div class="tabs"><button onclick="setPeriod('day',this)">วัน</button><button onclick="setPeriod('week',this)">สัปดาห์</button><button class="active" onclick="setPeriod('month',this)">เดือน</button></div><div class="card hero" data-widget="total"><div id="periodLabel">รายจ่ายเดือนนี้</div><div class="amount" id="total">฿0</div><div class="muted">ข้อมูลจากสลิปที่บันทึกไว้ในเครื่องนี้</div></div><div class="grid" data-widget="metrics"><div class="card"><div class="muted">เฉลี่ยต่อวัน</div><div class="metric" id="average">฿0</div></div><div class="card"><div class="muted">จำนวนรายการ</div><div class="metric" id="count">0</div></div></div><div class="card" data-widget="trend"><h3>แนวโน้มรายจ่ายตามช่วงที่เลือก</h3><div class="chart" id="spendingChart"></div><div class="muted" id="chartCaption" style="margin-top:9px;text-align:center"></div></div><div class="card" data-widget="categories"><h3>สัดส่วนรายจ่ายตามหมวดหมู่</h3><div id="categories"></div></div><div class="card" data-widget="recent"><h3>รายการล่าสุด</h3><div id="recent"></div></div></section><section id="transactions"><h2 data-i18n="transactions">รายการ</h2><input id="search" placeholder="ค้นหาร้านหรือผู้รับเงิน" oninput="render()"><div class="tabs"><button class="active" onclick="setFilter('all',this)">ทั้งหมด</button><button onclick="setFilter('expense',this)">รายจ่าย</button><button onclick="setFilter('excluded',this)">ไม่นับรวม</button></div><div class="card" id="list"></div></section><section id="scanner"><h2 data-i18n="scanner">สแกนสลิป</h2><div class="note">Sliply V2 • ประมวลผลภาพใน Browser เท่านั้น • ระบบจะแสดงข้อมูลให้ตรวจสอบและยืนยันก่อนบันทึกทุกครั้ง</div><div class="card"><h3>เลือกรูปสลิปจาก Gallery</h3><input id="photos" type="file" accept="image/*" multiple><p id="photoStatus" class="info">ยังไม่ได้เลือกรูป</p><button class="primary" id="ocrButton" onclick="scanOCR()">อ่านสลิปและตรวจสอบข้อมูล</button><div id="ocrStatus" class="info" role="status" style="margin-top:12px"></div></div><div class="card"><h3>สแกนสลิปย้อนหลังตามช่วงวันที่</h3><p class="info">เลือกรูปสลิปหลายใบด้านบนก่อน แล้วกำหนดวันที่เริ่มต้นและสิ้นสุด ระบบจะตรวจวันที่ธุรกรรมจากสลิป ไม่ใช่วันที่ไฟล์รูป</p><div class="split"><div><label>จากวันที่</label><input type="date" id="from"></div><div><label>ถึงวันที่</label><input type="date" id="to"></div></div><button class="primary" style="margin-top:16px" onclick="scanHistorical()">สแกนและบันทึกตามช่วงวันที่</button></div><div id="bulkSaveBar" class="card" style="display:none;position:sticky;top:8px;z-index:5"><div class="row" style="align-items:center"><div><strong>ตรวจสอบสลิปครบแล้ว?</strong><div id="bulkSaveHint" class="info">แก้ไขข้อมูลที่ไม่ถูกต้อง แล้วกดบันทึกทั้งหมด</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="bulkSaveButton" onclick="saveAllReviewed()">บันทึกทั้งหมด</button><button id="clearScanButton" onclick="clearScanQueue()">Clear รายการสแกน</button></div></div></div><div id="ocrResults"></div><div class="grid"><div class="card"><div class="muted">บันทึกในเครื่อง</div><div class="metric" id="storedCount">0</div></div><div class="card"><div class="muted">อ่านไม่สำเร็จ</div><div class="metric" id="failedCount">0</div></div></div><div class="note">🔒 🔒 ภาพสลิปประมวลผลใน Browser ไม่ส่งภาพไปยังบริการ OCR • ดาวน์โหลดไลบรารีและโมเดลภาษาเมื่อจำเป็น (เก็บ Cache เพื่อใช้ซ้ำ) • ไม่เก็บสำเนาภาพ</div></section><section id="settings"><h2 data-i18n="settings">ตั้งค่า</h2>
+<div class="card"><h3 data-i18n="preferences">การแสดงผล</h3><label data-i18n="language">ภาษา / Language</label><select id="languageSelect" onchange="changeLanguage(this.value)"><option value="th">ไทย</option><option value="en">English</option></select><div class="row"><strong data-i18n="theme">ธีม</strong><button onclick="document.body.classList.toggle('dark')" data-i18n="themeToggle">สลับ Light / Dark</button></div></div>
+<div class="card"><h3 data-i18n="categories">จัดการหมวดหมู่</h3><p class="info" data-i18n="catHelp">เพิ่มหมวดหมู่ หรือเปลี่ยนชื่อหมวดหมู่ที่ใช้ในรายการได้</p><div id="categoryManager"></div><label data-i18n="newCategory">ชื่อหมวดหมู่ใหม่</label><input id="newCategory" placeholder="เช่น สัตว์เลี้ยง"><button class="primary" style="margin-top:10px" onclick="addCategory()" data-i18n="addCategory">เพิ่มหมวดหมู่</button></div>
+<div class="card"><h3 data-i18n="categoryRules">กฎจัดหมวดหมู่อัตโนมัติ</h3><p class="info" data-i18n="ruleHelp">เมื่อพบชื่อร้านที่ตรงกัน จะใช้หมวดหมู่ที่เลือก</p><div id="categoryRuleList"></div><label data-i18n="merchant">ชื่อร้าน / ผู้รับเงิน</label><input id="ruleMerchant" placeholder="เช่น Mezzo"><label data-i18n="category">หมวดหมู่</label><select id="ruleCategory"></select><button class="primary" style="margin-top:10px" onclick="addCategoryRule()" data-i18n="addRule">บันทึกกฎ</button></div>
+<div class="card"><h3 data-i18n="ignoreRules">กฎไม่นับรายจ่าย</h3><p class="info" data-i18n="ignoreHelp">รายการใหม่ที่ชื่อผู้รับเงินตรงกับกฎจะถูกไม่นับรวมโดยอัตโนมัติ</p><div id="ignoreRuleList"></div><label data-i18n="recipient">ชื่อผู้รับเงิน</label><input id="ignoreMerchant" placeholder="เช่น บัญชีของฉัน"><button class="primary" style="margin-top:10px" onclick="addIgnoreRule()" data-i18n="addIgnore">เพิ่มกฎไม่นับรวม</button></div>
+<div class="card"><h3 data-i18n="localData">ข้อมูลในเครื่อง</h3><div class="row"><strong data-i18n="export">ส่งออกข้อมูล</strong><button onclick="exportData()">Export JSON</button></div><div class="row"><strong data-i18n="clear">ลบข้อมูลทั้งหมด</strong><button onclick="resetData()">Reset</button></div><p class="info" data-i18n="storageNote">ข้อมูลอยู่ใน IndexedDB ของ Browser นี้ การเปิดไฟล์จากตำแหน่งอื่นอาจไม่เห็นข้อมูลเดิม</p></div></section></div><div class="edit-overlay" id="widgetOverlay" role="dialog" aria-modal="true" aria-label="Customize widgets"><div class="edit-panel"><h2 data-i18n="customizeTitle">ปรับแต่ง Dashboard</h2><p class="info" data-i18n="customizeHelp">เลือกแสดงหรือซ่อน และเลื่อนลำดับ Widgets ได้</p><div id="widgetControls"></div><div class="edit-buttons"><button class="primary" onclick="closeWidgets()" data-i18n="done">เสร็จสิ้น</button></div></div></div><div class="edit-overlay" id="editOverlay" role="dialog" aria-modal="true" aria-label="แก้ไขรายการ"><div class="edit-panel"><h2>แก้ไขรายการ</h2><label>ร้านค้า / ผู้รับเงิน</label><input id="editName"><label>ยอดเงิน (บาท)</label><input id="editAmount" type="number" min="0" step="0.01"><label>หมวดหมู่</label><select id="editCategory"></select><div class="edit-buttons"><button onclick="closeEdit()">ยกเลิก</button><button class="primary" onclick="saveEdit()">บันทึกการแก้ไข</button></div></div></div><nav><button class="active" onclick="navigate('dashboard',this)"><span class="icon">⌂</span>ภาพรวม</button><button onclick="navigate('transactions',this)"><span class="icon">☷</span>รายการ</button><button onclick="navigate('scanner',this)"><span class="icon">▣</span>สแกน</button><button onclick="navigate('settings',this)"><span class="icon">⚙</span>ตั้งค่า</button></nav><script>
+const defaultCategories=['อาหารและเครื่องดื่ม','เดินทาง','ซื้อของ','ของใช้/ซูเปอร์มาร์เก็ต','บ้านและบิล','สุขภาพ','บันเทิง','การศึกษา','โอนเงิน','อื่น ๆ'];
+const getSetting=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('slipwise_'+key))??fallback}catch{return fallback}};
+const widgetNames={total:['ยอดใช้จ่ายรวม','Total spending'],metrics:['ตัวชี้วัด','Metrics'],trend:['กราฟแนวโน้ม','Spending trend'],categories:['หมวดหมู่','Categories'],recent:['รายการล่าสุด','Recent transactions']};
+const defaultWidgets=['total','metrics','trend','categories','recent'];
+let widgetState=getSetting('widgets',{order:[...defaultWidgets],hidden:[]});
+widgetState.order=[...new Set([...(widgetState.order||[]),...defaultWidgets])].filter(x=>defaultWidgets.includes(x));widgetState.hidden=(widgetState.hidden||[]).filter(x=>defaultWidgets.includes(x));
+function applyWidgets(){
+ const root=document.getElementById('dashboard');if(!root)return;
+ const nodes=new Map([...root.querySelectorAll('[data-widget]')].map(x=>[x.dataset.widget,x]));
+ const order=[...new Set([...(widgetState.order||[]),...defaultWidgets])].filter(k=>nodes.has(k));
+ order.forEach(k=>{root.appendChild(nodes.get(k));nodes.get(k).style.display=(widgetState.hidden||[]).includes(k)?'none':''});
+}
+function openWidgets(){renderWidgetControls();document.getElementById('widgetOverlay').classList.add('show')}
+function closeWidgets(){document.getElementById('widgetOverlay').classList.remove('show')}
+function renderWidgetControls(){const root=document.getElementById('widgetControls');root.replaceChildren();widgetState.order.forEach((key,index)=>{if(!defaultWidgets.includes(key))return;const row=document.createElement('div');row.className='row';const label=document.createElement('label');label.style.margin='0';const cb=document.createElement('input');cb.type='checkbox';cb.style.width='auto';cb.checked=!widgetState.hidden.includes(key);cb.onchange=()=>{widgetState.hidden=cb.checked?widgetState.hidden.filter(x=>x!==key):[...new Set([...widgetState.hidden,key])];saveWidgetSettings()};label.append(cb,document.createTextNode(' '+widgetNames[key][language==='en'?1:0]));const buttons=document.createElement('div');for(const [symbol,offset] of [['↑',-1],['↓',1]]){const b=document.createElement('button');b.textContent=symbol;b.style.padding='7px 10px';b.disabled=index+offset<0||index+offset>=widgetState.order.length;b.onclick=()=>{const next=index+offset;[widgetState.order[index],widgetState.order[next]]=[widgetState.order[next],widgetState.order[index]];saveWidgetSettings();renderWidgetControls()};buttons.appendChild(b)}row.append(label,buttons);root.appendChild(row)})}
+function saveWidgetSettings(){localStorage.setItem('slipwise_widgets',JSON.stringify(widgetState));applyWidgets()}
+
+let categories=getSetting('categories',defaultCategories),categoryRules=getSetting('categoryRules',[]),ignoreRules=getSetting('ignoreRules',[]),language=getSetting('language','th');
+const persistSettings=()=>{localStorage.setItem('slipwise_categories',JSON.stringify(categories));localStorage.setItem('slipwise_categoryRules',JSON.stringify(categoryRules));localStorage.setItem('slipwise_ignoreRules',JSON.stringify(ignoreRules))};
+const normName=s=>String(s||'').trim().toLocaleLowerCase();
+const matchesRule=(name,rule)=>normName(name)===normName(rule);
+function applyRules(record){const categoryRule=categoryRules.find(r=>matchesRule(record.name,r.merchant));if(categoryRule)record.category=categoryRule.category;if(ignoreRules.some(r=>matchesRule(record.name,r)))record.excluded=true;return record}
+function renderSettings(){
+ const el=document.getElementById('categoryManager');if(!el)return;
+ el.replaceChildren();categories.forEach((cat,i)=>{const row=document.createElement('div');row.className='row';const text=document.createElement('span');text.textContent=cat;const rename=document.createElement('button');rename.textContent=language==='en'?'Rename':'เปลี่ยนชื่อ';rename.onclick=()=>renameCategory(i);const del=document.createElement('button');del.textContent=language==='en'?'Delete':'ลบ';del.onclick=()=>deleteCategory(i);row.append(text,rename,del);el.appendChild(row)});
+ for(const id of ['ruleCategory','editCategory']){const select=document.getElementById(id);if(!select)continue;const value=select.value;select.replaceChildren();categories.forEach(cat=>{const o=document.createElement('option');o.value=cat;o.textContent=cat;select.appendChild(o)});if(categories.includes(value))select.value=value}
+ const cr=document.getElementById('categoryRuleList');cr.replaceChildren();categoryRules.forEach((r,i)=>cr.appendChild(ruleRow(r.merchant+' → '+r.category,()=>{categoryRules.splice(i,1);persistSettings();renderSettings()})));
+ const ir=document.getElementById('ignoreRuleList');ir.replaceChildren();ignoreRules.forEach((r,i)=>ir.appendChild(ruleRow(r,()=>{ignoreRules.splice(i,1);persistSettings();renderSettings()})));
+ document.getElementById('languageSelect').value=language;
+ if(language==='en')translateTree(document.getElementById('settings'));
+}
+function ruleRow(text,remove){const row=document.createElement('div');row.className='row';const span=document.createElement('span');span.textContent=text;const b=document.createElement('button');b.textContent=language==='en'?'Remove':'ลบกฎ';b.onclick=remove;row.append(span,b);return row}
+function addCategory(){const name=document.getElementById('newCategory').value.trim();if(!name)return;if(categories.some(x=>normName(x)===normName(name))){alert('หมวดหมู่นี้มีแล้ว');return}categories.push(name);document.getElementById('newCategory').value='';persistSettings();renderSettings()}
+function renameCategory(i){const old=categories[i],name=prompt(language==='en'?'New category name':'ชื่อหมวดหมู่ใหม่',old)?.trim();if(!name||name===old)return;if(categories.some((x,j)=>j!==i&&normName(x)===normName(name)))return alert('ชื่อซ้ำ');categories[i]=name;categoryRules.forEach(r=>{if(r.category===old)r.category=name});data.forEach(r=>{if(r.category===old)r.category=name});persistSettings();save();renderSettings()}
+function deleteCategory(i){const old=categories[i];if(!confirm('ลบหมวดหมู่ '+old+'? รายการเดิมจะเปลี่ยนเป็น อื่น ๆ'))return;categories.splice(i,1);if(!categories.includes('อื่น ๆ'))categories.push('อื่น ๆ');data.forEach(r=>{if(r.category===old)r.category='อื่น ๆ'});categoryRules=categoryRules.filter(r=>r.category!==old);persistSettings();save();renderSettings()}
+function addCategoryRule(){const merchant=document.getElementById('ruleMerchant').value.trim(),category=document.getElementById('ruleCategory').value;if(!merchant||!category)return;categoryRules=categoryRules.filter(r=>!matchesRule(r.merchant,merchant));categoryRules.push({merchant,category});document.getElementById('ruleMerchant').value='';persistSettings();renderSettings()}
+function addIgnoreRule(){const merchant=document.getElementById('ignoreMerchant').value.trim();if(!merchant)return;if(!ignoreRules.some(x=>matchesRule(x,merchant)))ignoreRules.push(merchant);document.getElementById('ignoreMerchant').value='';persistSettings();renderSettings()}
+const translations={en:{dashboard:'Dashboard',transactions:'Transactions',scanner:'Scan slips',settings:'Settings',preferences:'Display preferences',language:'Language',theme:'Theme',themeToggle:'Toggle Light / Dark',categories:'Manage categories',catHelp:'Add or rename expense categories.',newCategory:'New category name',addCategory:'Add category',categoryRules:'Automatic category rules',ruleHelp:'Automatically categorize new transactions matching a merchant name.',merchant:'Merchant / recipient',category:'Category',addRule:'Save rule',ignoreRules:'Exclude rules',ignoreHelp:'New transactions from matching recipients are automatically excluded.',recipient:'Recipient name',addIgnore:'Add exclude rule',localData:'Local data',export:'Export data',clear:'Delete all data',storageNote:'Data is stored in this browser using IndexedDB. Opening from another location may not show the same data.'}};
+const thaiLabels={dashboard:'ภาพรวม',transactions:'รายการ',scanner:'สแกนสลิป',settings:'ตั้งค่า',preferences:'การแสดงผล',language:'ภาษา / Language',theme:'ธีม',themeToggle:'สลับ Light / Dark',categories:'จัดการหมวดหมู่',catHelp:'เพิ่มหมวดหมู่ หรือเปลี่ยนชื่อหมวดหมู่ที่ใช้ในรายการได้',newCategory:'ชื่อหมวดหมู่ใหม่',addCategory:'เพิ่มหมวดหมู่',categoryRules:'กฎจัดหมวดหมู่อัตโนมัติ',ruleHelp:'เมื่อพบชื่อร้านที่ตรงกัน จะใช้หมวดหมู่ที่เลือก',merchant:'ชื่อร้าน / ผู้รับเงิน',category:'หมวดหมู่',addRule:'บันทึกกฎ',ignoreRules:'กฎไม่นับรายจ่าย',ignoreHelp:'รายการใหม่ที่ชื่อผู้รับเงินตรงกับกฎจะถูกไม่นับรวมโดยอัตโนมัติ',recipient:'ชื่อผู้รับเงิน',addIgnore:'เพิ่มกฎไม่นับรวม',localData:'ข้อมูลในเครื่อง',export:'ส่งออกข้อมูล',clear:'ลบข้อมูลทั้งหมด',storageNote:'ข้อมูลอยู่ใน IndexedDB ของ Browser นี้ การเปิดไฟล์จากตำแหน่งอื่นอาจไม่เห็นข้อมูลเดิม'};
+function changeLanguage(lang){language=lang;localStorage.setItem('slipwise_language',JSON.stringify(lang));applyLanguage();render()}
+const uiWords={
+'ภาพรวม':'Dashboard','รายการ':'Transactions','สแกน':'Scan','สแกนสลิป':'Scan slips','ตั้งค่า':'Settings','ปรับแต่ง':'Customize','⚙ ปรับแต่ง':'⚙ Customize','วัน':'Day','สัปดาห์':'Week','เดือน':'Month','รายจ่ายเดือนนี้':'Spending this month','รายจ่ายสัปดาห์นี้':'Spending this week','รายจ่ายวันนี้':'Spending today','ข้อมูลจากสลิปที่บันทึกไว้ในเครื่องนี้':'Transactions stored on this device','เฉลี่ยต่อวัน':'Daily average','จำนวนรายการ':'Transactions','แนวโน้มรายจ่ายตามช่วงที่เลือก':'Spending trend','สัดส่วนรายจ่ายตามหมวดหมู่':'Spending by category','รายการล่าสุด':'Recent transactions','ทั้งหมด':'All','รายจ่าย':'Expenses','ไม่นับรวม':'Excluded','เลือกรูปสลิปจาก Gallery':'Select slips from Gallery','อ่านสลิปและบันทึก':'Read and save slips','สแกนสลิปย้อนหลังตามช่วงวันที่':'Scan historical slips by date','จากวันที่':'From date','ถึงวันที่':'To date','สแกนและบันทึกตามช่วงวันที่':'Scan and save by date range','บันทึกในเครื่อง':'Saved locally','อ่านไม่สำเร็จ':'Unrecognized','ภาษา / Language':'Language','การแสดงผล':'Display preferences','ธีม':'Theme','สลับ Light / Dark':'Toggle Light / Dark','จัดการหมวดหมู่':'Manage categories','ชื่อหมวดหมู่ใหม่':'New category','เพิ่มหมวดหมู่':'Add category','กฎจัดหมวดหมู่อัตโนมัติ':'Automatic category rules','ชื่อร้าน / ผู้รับเงิน':'Merchant / recipient','หมวดหมู่':'Category','บันทึกกฎ':'Save rule','กฎไม่นับรายจ่าย':'Exclude rules','ชื่อผู้รับเงิน':'Recipient name','เพิ่มกฎไม่นับรวม':'Add exclusion rule','ข้อมูลในเครื่อง':'Local data','ส่งออกข้อมูล':'Export data','ลบข้อมูลทั้งหมด':'Delete all data','แก้ไขรายการ':'Edit transaction','ร้านค้า / ผู้รับเงิน':'Merchant / recipient','ยอดเงิน (บาท)':'Amount (THB)','ยกเลิก':'Cancel','บันทึกการแก้ไข':'Save changes','ปรับแต่ง Dashboard':'Customize dashboard','เลือกแสดงหรือซ่อน และเลื่อนลำดับ Widgets ได้':'Show, hide and reorder widgets','เสร็จสิ้น':'Done','เพิ่มหมวดหมู่ หรือเปลี่ยนชื่อหมวดหมู่ที่ใช้ในรายการได้':'Add or rename expense categories.','เมื่อพบชื่อร้านที่ตรงกัน จะใช้หมวดหมู่ที่เลือก':'Use a selected category when the merchant name matches.','รายการใหม่ที่ชื่อผู้รับเงินตรงกับกฎจะถูกไม่นับรวมโดยอัตโนมัติ':'Automatically exclude new transactions matching a recipient.','ข้อมูลอยู่ใน IndexedDB ของ Browser นี้ การเปิดไฟล์จากตำแหน่งอื่นอาจไม่เห็นข้อมูลเดิม':'Stored in this browser’s IndexedDB. Opening from a different location may not show the same data.','ค้นหาร้านหรือผู้รับเงิน':'Search merchants or recipients','เช่น สัตว์เลี้ยง':'e.g. Pets','เช่น บัญชีของฉัน':'e.g. My account','ยังไม่ได้เลือกรูป':'No files selected','ยังไม่มีรายจ่าย':'No expenses','ไม่มีรายการในช่วงที่เลือก':'No transactions in this period','ไม่พบรายการ':'No transactions found','ไม่มีรายจ่ายในช่วงนี้':'No expenses in this period','รายการซ้ำ':'Duplicate','แก้ไข':'Edit','ลบ':'Delete','ลบกฎ':'Remove rule','เปลี่ยนชื่อ':'Rename','นับรวม':'Include','ไม่นับรายจ่าย':'Excluded','วันนี้':'Today','7 วันล่าสุด':'Last 7 days','ตั้งแต่ต้นเดือนถึงวันนี้':'Month to date','อ่านสลิปด้วย OCR':'Read slips with OCR','บันทึก':'Save','บันทึกแล้ว':'Saved','โปรดตรวจสอบความถูกต้องของข้อมูล OCR โดยเฉพาะชื่อผู้รับเงิน':'Please check OCR accuracy, especially recipient names.'};
+Object.assign(uiWords,{
+ 'LOCAL • ข้อมูลในเครื่อง':'LOCAL • On-device data',
+ 'Sliply V2 • ประมวลผลภาพใน Browser เท่านั้น • ระบบจะแสดงข้อมูลให้ตรวจสอบและยืนยันก่อนบันทึกทุกครั้ง':'Sliply V2 • Images are processed in this browser • Review and confirm before every save',
+ 'เลือกรูปสลิปหลายใบด้านบนก่อน แล้วกำหนดวันที่เริ่มต้นและสิ้นสุด ระบบจะตรวจวันที่ธุรกรรมจากสลิป ไม่ใช่วันที่ไฟล์รูป':'Select multiple slip images above, then choose the start and end dates. The app checks the transaction date printed on each slip, not the image file date.',
+ '🔒 🔒 ภาพสลิปประมวลผลใน Browser ไม่ส่งภาพไปยังบริการ OCR • ดาวน์โหลดเฉพาะไลบรารีและไฟล์ภาษาเมื่อจำเป็น • ไม่เก็บสำเนาภาพ':'🔒 OCR runs in your browser • OCR library and models are downloaded online • Images are not sent to an OCR service or stored as copies',
+ 'ไทย':'Thai',
+ 'อาหารและเครื่องดื่ม':'Food & Drinks','เดินทาง':'Transportation','ซื้อของ':'Shopping','ของใช้/ซูเปอร์มาร์เก็ต':'Groceries','บ้านและบิล':'Home & Bills','สุขภาพ':'Health','บันเทิง':'Entertainment','การศึกษา':'Education','โอนเงิน':'Transfers','อื่น ๆ':'Other',
+ 'เลือกสลิปจาก Gallery':'Select slips from Gallery',
+ 'วันที่':'Date','เวลา':'Time','ยอดเงิน':'Amount','ผู้รับเงิน':'Recipient','หมวดหมู่ (คาดการณ์)':'Suggested category',
+ 'รูป':'Image','ข้อความ OCR สำหรับตรวจสอบความถูกต้อง':'OCR text for review',
+ 'ยังไม่กำหนดวันที่':'No date selected','วันที่คาดการณ์ยังไม่ได้รับการยืนยัน':'Estimated date not yet confirmed',
+ '✓ ยืนยันวันที่และบันทึกรายการ':'✓ Confirm date and save transaction',
+ 'วันที่คาดการณ์: เลือกแก้ไขวันที่จากสลิปต้นฉบับ (ยังไม่บันทึก)':'Estimated date: select the correct date from the slip (not saved yet)',
+ 'วันที่อ่านไม่ชัด: เลือกวันที่จากสลิปต้นฉบับ (ยังไม่บันทึก)':'Date unclear: select the date from the original slip (not saved yet)',
+ 'ยังไม่พบ':'Not found',
+ 'อ่านเสร็จ':'Scan complete',
+ 'ค่าธรรมเนียม':'Fee'
+});
+const i18nNodes=new WeakMap();
+function translateStatus(value){
+ if(language!=='en')return value;
+ const patterns=[
+ [/^อ่านเสร็จ (\d+) รูป • บันทึก (\d+) • ซ้ำ (\d+) • นอกช่วง (\d+) • รอตรวจสอบ (\d+)$/,(_,a,b,c,d,e)=>`Scanned ${a} images • Saved ${b} • Duplicates ${c} • Outside range ${d} • Pending review ${e}`],
+ [/^กำลังอ่านรูป (\d+)\/(\d+): (.*)$/,(_,a,b,c)=>`Reading image ${a}/${b}: ${c}`],
+ [/^กำลังอ่านส่วนวันที่ซ้ำจากหัวสลิป (\d+)\/(\d+)$/,(_,a,b)=>`Rechecking date from slip header ${a}/${b}`],
+ [/^เลือกรูปแล้ว (\d+) รูป/,(_,a)=>`${a} images selected`],
+ [/^↪ วันที่ (.*?) อยู่นอกช่วงที่เลือก ไม่บันทึก$/,(_,a)=>`↪ Date ${a} is outside the selected range. Not saved.`],
+ [/^↪ รายการซ้ำ: ไม่บันทึกซ้ำ$/,()=>`↪ Duplicate transaction: not saved again`],
+ [/^✓ บันทึกในเครื่องแล้ว ดูได้ที่เมนูรายการและภาพรวม$/,()=>`✓ Saved on this device. View in Transactions and Dashboard.`],
+ [/^⚠️ รอวันที่ที่ยืนยัน หรือยอดเงินที่อ่านได้$/,()=>`⚠️ Waiting for a confirmed date or readable amount`],
+ [/^⚠️ ยังไม่บันทึก: ต้องมีวันที่ที่ยืนยันแล้วและยอดเงิน$/,()=>`⚠️ Not saved: a confirmed date and amount are required`],
+ [/^กำลังตรวจสอบข้อมูลก่อนบันทึก\.\.\.$/,()=>`Checking transaction before saving...`],
+ [/^กำลังโหลด OCR ภาษาไทยและอังกฤษ.*$/,()=>`Loading Thai and English OCR...`],
+ [/^อ่านเสร็จ (\d+) รูป.*$/,(_,a)=>`Finished reading ${a} images`]
+ ];for(const [pattern,replacer] of patterns){if(pattern.test(value))return value.replace(pattern,replacer)}return uiWords[value]||value;
+}
+function translateTree(root){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+ while((node=walker.nextNode())){const raw=node.nodeValue;if(!raw.trim())continue;let original=i18nNodes.get(node);if(original===undefined){original=raw;i18nNodes.set(node,original)}const key=original.trim();if(uiWords[key])node.nodeValue=original.replace(key,language==='en'?uiWords[key]:key)}
+ root.querySelectorAll('input[placeholder]').forEach(el=>{if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;const key=el.dataset.originalPlaceholder;el.placeholder=language==='en'?(uiWords[key]||key):key});
+}
+function applyLanguage(){document.documentElement.lang=language;translateTree(document.body);renderSettings();renderWidgetControls()}
+
+let data=[];
+let pendingSlipReviews=[];
+let db=null;
+const dbReady=new Promise((resolve,reject)=>{
+ const request=indexedDB.open('slipwise_local_v1',1);
+ request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains('transactions'))d.createObjectStore('transactions',{keyPath:'id'})};
+ request.onsuccess=()=>{db=request.result;resolve(db)};
+ request.onerror=()=>reject(request.error);
+});
+async function loadTransactions(){try{const d=await dbReady;const tx=d.transaction('transactions','readonly');const req=tx.objectStore('transactions').getAll();req.onsuccess=()=>{data=req.result.sort((a,b)=>b.date.localeCompare(a.date));render()}}catch(e){alert('ไม่สามารถเปิดฐานข้อมูลในเครื่อง: '+e.message)}}
+async function persistTransactions(){const d=await dbReady;return new Promise((resolve,reject)=>{const tx=d.transaction('transactions','readwrite');const store=tx.objectStore('transactions');store.clear();data.forEach(x=>store.put(x));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function transactionKey(x){return [x.date,x.amount.toFixed(2),x.name.trim().toLowerCase(),x.time||''].join('|')}
+async function storeSlip(x){
+ await dbReady;
+ const date=x.date.split('/').reverse().join('-');
+ const record={id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),date,time:x.time,name:x.merchant||'ไม่ทราบผู้รับเงิน',amount:x.amount,category:x.category,bank:x.bank||'',excluded:false};
+ if(data.some(t=>transactionKey(t)===transactionKey(record)))return 'duplicate';
+ applyRules(record);data.unshift(record);await persistTransactions();render();return 'saved';
+}
+function clearScanQueue(force=false){
+ const remaining=pendingSlipReviews.filter(x=>!x.saved);
+ if(remaining.length&&!force&&!confirm('ล้างรายการสลิปที่ยังค้างอยู่ทั้งหมดหรือไม่? การล้างนี้ไม่กระทบรายการที่บันทึกไว้แล้ว'))return;
+ remaining.forEach(item=>item.card.remove());
+ pendingSlipReviews=pendingSlipReviews.filter(x=>x.saved);
+ const out=document.getElementById('ocrResults');
+ if(!pendingSlipReviews.length)out.replaceChildren();
+ const bar=document.getElementById('bulkSaveBar');if(bar)bar.style.display='none';
+ const photos=document.getElementById('photos');if(photos)photos.value='';
+ const photoStatus=document.getElementById('photoStatus');if(photoStatus)photoStatus.textContent='ยังไม่ได้เลือกรูป';
+ const status=document.getElementById('ocrStatus');if(status)status.textContent='ล้างรายการสแกนที่ค้างแล้ว (ข้อมูลที่บันทึกไว้ไม่ถูกลบ)';
+}
+async function saveAllReviewed(){
+ const btn=document.getElementById('bulkSaveButton'),hint=document.getElementById('bulkSaveHint');
+ const active=pendingSlipReviews.filter(x=>!x.saved);
+ if(!active.length){hint.textContent='ไม่มีรายการที่รอบันทึก';return}
+ // Items outside the selected date range are intentionally skipped, not validation failures.
+ const inRange=[],outside=[];
+ for(const item of active){
+  const dateValue=item.dateInput.value;
+  if(item.range&&dateValue&&(dateValue<item.range.from||dateValue>item.range.to))outside.push(item);
+  else inRange.push(item);
+ }
+ // Validate only the records that are eligible for import.
+ let firstInvalid=null;
+ for(const item of inRange){
+  const dateValue=item.dateInput.value,amountRaw=item.amountInput.value,amount=Number(amountRaw),merchant=item.nameInput.value.trim();
+  let reason='';
+  if(!dateValue)reason='กรุณาระบุวันที่';
+  else if(!amountRaw||!Number.isFinite(amount)||amount<=0)reason='กรุณาตรวจสอบยอดเงิน';
+  else if(!merchant)reason='กรุณาระบุชื่อผู้รับเงิน / ร้านค้า';
+  if(reason){item.state.textContent='ยังบันทึกไม่ได้: '+reason;item.state.style.borderColor='#d97706';if(!firstInvalid)firstInvalid=item}
+ }
+ if(firstInvalid){hint.textContent='ยังบันทึกไม่ได้ กรุณาแก้ไขรายการที่อยู่ในช่วงวันที่ก่อน';firstInvalid.card.scrollIntoView({behavior:'smooth',block:'center'});return}
+ btn.disabled=true;btn.textContent='กำลังบันทึก...';
+ let saved=0,duplicates=0,errors=0;
+ for(const item of outside){
+  item.saved=true;item.state.textContent='อยู่นอกช่วงวันที่ที่เลือก • ข้ามรายการนี้';
+  item.state.style.borderColor='';item.card.dataset.scanOutcome='skipped';
+ }
+ for(const item of inRange){
+  const dateValue=item.dateInput.value,[y,m,d]=dateValue.split('-');
+  const amount=Number(item.amountInput.value);
+  const record={date:`${d}/${m}/${y}`,time:item.time||'',amount,merchant:item.nameInput.value.trim(),bank:item.bankSelect.value,category:item.categorySelect.value};
+  try{
+   const outcome=await storeSlip(record);
+   item.saved=true;item.state.textContent=outcome==='duplicate'?'พบรายการซ้ำ จึงไม่บันทึกซ้ำ':'บันทึกข้อมูลในเครื่องเรียบร้อย';
+   item.state.style.borderColor='';item.card.dataset.scanOutcome=outcome;
+   saved++;if(outcome==='duplicate')duplicates++;
+  }catch(e){item.state.textContent='บันทึกไม่สำเร็จ: '+e.message;errors++}
+ }
+ // Remove successfully saved, duplicate, and out-of-range cards from the scan queue.
+ const processed=[...outside,...inRange.filter(x=>x.saved)];
+ processed.forEach(item=>item.card.remove());
+ pendingSlipReviews=pendingSlipReviews.filter(x=>!x.saved);
+ const remaining=pendingSlipReviews.length;
+ const summary=`เสร็จแล้ว • บันทึก ${saved-duplicates} รายการ • ซ้ำ ${duplicates} รายการ • นอกช่วง ${outside.length} รายการที่ข้าม${errors?` • ผิดพลาด ${errors} รายการ`:''}${remaining?` • คงเหลือ ${remaining} รายการ`:''}`;
+ hint.textContent=summary;
+ btn.textContent='บันทึกทั้งหมด';btn.disabled=remaining===0;
+ const bar=document.getElementById('bulkSaveBar');if(bar)bar.style.display=remaining?'block':'none';
+ const stored=document.getElementById('storedCount');if(stored)stored.textContent=data.length;
+ const status=document.getElementById('ocrStatus');if(status)status.textContent=summary;
+ if(!remaining){const photos=document.getElementById('photos');if(photos)photos.value='';const photoStatus=document.getElementById('photoStatus');if(photoStatus)photoStatus.textContent='บันทึกชุดนี้เรียบร้อยแล้ว • เลือกรูปชุดใหม่ได้เลย'}
+}
+let period='month',filter='all';const baht=n=>'฿'+n.toLocaleString('th-TH',{maximumFractionDigits:2});async function save(){await persistTransactions();render()}function navigate(id,el){document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));el.classList.add('active');render()}function setPeriod(p,el){period=p;document.querySelectorAll('#dashboard .tabs button').forEach(x=>x.classList.remove('active'));el.classList.add('active');render()}function setFilter(f,el){filter=f;document.querySelectorAll('#transactions .tabs button').forEach(x=>x.classList.remove('active'));el.classList.add('active');render()}let editingId=null;
+function closeEdit(){editingId=null;document.getElementById('editOverlay').classList.remove('show')}
+function openEdit(id){renderSettings();const x=data.find(t=>String(t.id)===String(id));if(!x)return;editingId=id;document.getElementById('editName').value=x.name;document.getElementById('editAmount').value=x.amount;const select=document.getElementById('editCategory');if(![...select.options].some(o=>o.value===x.category)){const opt=document.createElement('option');opt.value=x.category;opt.textContent=x.category;select.appendChild(opt)}select.value=x.category;document.getElementById('editOverlay').classList.add('show')}
+async function saveEdit(){const x=data.find(t=>String(t.id)===String(editingId));if(!x)return;const name=document.getElementById('editName').value.trim(),value=Number(document.getElementById('editAmount').value),category=document.getElementById('editCategory').value;if(!name||!Number.isFinite(value)||value<0){alert('กรุณากรอกชื่อและยอดเงินให้ถูกต้อง');return}x.name=name;x.amount=value;x.category=category;try{await save();closeEdit()}catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}}
+async function update(id,action){const x=data.find(t=>String(t.id)===String(id));if(!x)return;if(action==='edit'){openEdit(id);return}if(action==='delete'&&!confirm('ลบรายการนี้ใช่หรือไม่?'))return;if(action==='delete')data=data.filter(t=>String(t.id)!==String(id));if(action==='exclude')x.excluded=!x.excluded;try{await save()}catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}}
+function renderTrend(included,period,now){
+ const toKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const labels=[],values=[];
+ if(period==='day'){
+  const key=toKey(now);labels.push('วันนี้');values.push(included.filter(x=>x.date===key).reduce((a,x)=>a+x.amount,0));
+ }else if(period==='week'){
+  for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),key=toKey(d);labels.push(String(d.getDate()));values.push(included.filter(x=>x.date===key).reduce((a,x)=>a+x.amount,0))}
+ }else{
+  for(let d=1;d<=now.getDate();d++){const key=toKey(new Date(now.getFullYear(),now.getMonth(),d));labels.push(String(d));values.push(included.filter(x=>x.date===key).reduce((a,x)=>a+x.amount,0))}
+ }
+ const max=Math.max(1,...values);
+ document.getElementById('spendingChart').innerHTML=values.some(v=>v>0)?values.map((v,i)=>`<div class="bar" title="วันที่ ${escapeHTML(labels[i])}: ${baht(v)}" style="height:${v===0?2:Math.max(6,v/max*100)}%;background:${v===0?'#d9e6e6':''}"></div>`).join(''):'<div class="empty" style="width:100%">ไม่มีรายจ่ายในช่วงนี้</div>';
+ document.getElementById('chartCaption').textContent=period==='day'?'รายจ่ายวันนี้':period==='week'?'7 วันล่าสุด':'ตั้งแต่ต้นเดือนถึงวันนี้';
+}
+function render(){const q=(document.getElementById('search').value||'').toLowerCase();const visible=data.filter(x=>(filter==='all'||(filter==='excluded'?x.excluded:!x.excluded))&&x.name.toLowerCase().includes(q));document.getElementById('list').innerHTML=visible.length?visible.map(x=>`<div class="row"><div><strong>${escapeHTML(x.name)}</strong><small>${escapeHTML(x.date)} · ${escapeHTML(language==='en'?(uiWords[x.category]||x.category):x.category)} ${x.excluded?'<span class="badge">ไม่นับรายจ่าย</span>':''}</small><div class="actions"><button data-id="${escapeHTML(x.id)}" onclick="update(this.dataset.id,'edit')">✎ แก้ไข</button><button data-id="${escapeHTML(x.id)}" onclick="update(this.dataset.id,'exclude')">${x.excluded?'↩ นับรวม':'⊘ ไม่นับรวม'}</button><button class="danger" data-id="${escapeHTML(x.id)}" onclick="update(this.dataset.id,'delete')">ลบ</button></div></div><div class="money">${baht(x.amount)}</div></div>`).join(''):'<div class="empty">ไม่พบรายการ</div>';const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,startWeek=new Date(now);startWeek.setDate(now.getDate()-6);const weekStart=`${startWeek.getFullYear()}-${String(startWeek.getMonth()+1).padStart(2,'0')}-${String(startWeek.getDate()).padStart(2,'0')}`;const included=data.filter(x=>!x.excluded&&(period==='month'?x.date.startsWith(today.slice(0,7)):period==='day'?x.date===today:x.date>=weekStart&&x.date<=today));const total=included.reduce((s,x)=>s+x.amount,0);document.getElementById('total').textContent=baht(total);document.getElementById('count').textContent=included.length;document.getElementById('storedCount').textContent=data.length;document.getElementById('average').textContent=baht(total/(period==='month'?now.getDate():period==='week'?7:1));document.getElementById('periodLabel').textContent=period==='month'?'รายจ่ายเดือนนี้':period==='week'?'รายจ่ายสัปดาห์นี้':'รายจ่ายวันนี้';const cats={};included.forEach(x=>cats[x.category]=(cats[x.category]||0)+x.amount);document.getElementById('categories').innerHTML=Object.entries(cats).map(([k,v])=>`<div class="cat"><div class="row" style="padding:2px 0;border:0"><strong>${escapeHTML(language==='en'?(uiWords[k]||k):k)}</strong><span>${total?Math.round(v/total*100):0}% · ${baht(v)}</span></div><div class="track"><div class="fill" style="width:${total?v/total*100:0}%"></div></div></div>`).join('')||'<div class="empty">ยังไม่มีรายจ่าย</div>';renderTrend(included,period,now);document.getElementById('recent').innerHTML=included.slice().sort((a,b)=>(b.date+' '+(b.time||'')).localeCompare(a.date+' '+(a.time||''))).slice(0,5).map(x=>`<div class="row"><div><strong>${escapeHTML(x.name)}</strong><small>${escapeHTML(language==='en'?(uiWords[x.category]||x.category):x.category)}</small></div><div class="money">${baht(x.amount)}</div></div>`).join('')||'<div class="empty">ไม่มีรายการในช่วงที่เลือก</div>';if(language==='en')translateTree(document.getElementById('dashboard'));if(language==='en')translateTree(document.getElementById('transactions'));}function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function previewFiles(){const files=document.getElementById('photos').files;document.getElementById('photoStatus').textContent=files.length?`เลือกรูปแล้ว ${files.length} รูป (กำลังเตรียม OCR)`: 'กรุณาเลือกรูปก่อน'}function exportData(){let blob=new Blob([JSON.stringify({version:1,transactions:data},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='slipwise-demo.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function resetData(){if(confirm('ลบรายการที่บันทึกทั้งหมดในเครื่องนี้?')){data=[];save()}}loadTransactions();applyWidgets();applyLanguage();
+function extractSlip(raw){
+ const text=raw.replace(/\r/g,'');
+ const lines=text.split('\n').map(x=>x.trim()).filter(Boolean);
+ const norm=x=>x.replace(/[๐-๙]/g,c=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(c)));
+ let date='',time='',amount=null,merchant='',dateEstimated=false;
+ const months={'ม.ค':1,'ก.พ':2,'มี.ค':3,'เม.ย':4,'พ.ค':5,'มิ.ย':6,'ก.ค':7,'ส.ค':8,'ก.ย':9,'ต.ค':10,'พ.ย':11,'ธ.ค':12};
+ // Parse each line independently; OCR sometimes inserts a spurious digit before the month.
+ const dateCandidates=[];
+ const dateRe=/(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{2,4})/g;
+ const thaiRe=/(\d{1,2})\s*(ม\s*\.?\s*ค|ก\s*\.?\s*พ|มี\s*\.?\s*ค|เม\s*\.?\s*ย|พ\s*\.?\s*ค|มิ\s*\.?\s*ย|ก\s*\.?\s*ค|ส\s*\.?\s*ค|ก\s*\.?\s*ย|ต\s*\.?\s*ค|พ\s*\.?\s*ย|ธ\s*\.?\s*ค)\.?\s*(\d{2,4})/g;
+ const makeDate=(d,m,y)=>{d=+d;m=+m;y=+y;if(y>=2400)y-=543;else if(y<100)y+=y>=50?1957:2000;const c=new Date(Date.UTC(y,m-1,d));return c.getUTCFullYear()===y&&c.getUTCMonth()===m-1&&c.getUTCDate()===d?`${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`:''};
+ for(const rawLine of lines){
+  const line=norm(rawLine);
+  for(const match of line.matchAll(dateRe)){const value=makeDate(match[1],match[2],match[3]);if(value)dateCandidates.push({value,score:3})}
+  for(const match of line.matchAll(thaiRe)){
+   const monthKey=match[2].replace(/\s/g,'').replace(/\./g,'');
+   const monthAliases={'มค':1,'กพ':2,'มีค':3,'เมย':4,'พค':5,'มิย':6,'กค':7,'สค':8,'กย':9,'ตค':10,'พย':11,'ธค':12};
+   const value=makeDate(match[1],monthAliases[monthKey],match[3]);if(value)dateCandidates.push({value,score:3})
+  }
+  // Krungsri's tiny Thai month text is frequently misread by Tesseract.
+  // These are observed OCR variants from the same header date line:
+  // "05 5.A. 2569", "0565.0. 2569", and "05 9.ก.2569".
+  // Treat December only as an ESTIMATE; the review screen must require user confirmation.
+  if(/\d{1,2}:\d{2}/.test(line)){
+   const corruptMonthPatterns=[
+    /(\d{1,2})\s*5\s*\.\s*A\.?\s*(25\d{2}|20\d{2})/i,
+    /(\d{1,2})\s*65\s*\.\s*0\.?\s*(25\d{2}|20\d{2})/i,
+    /(\d{1,2})\s*9\s*\.\s*ก\.?\s*(25\d{2}|20\d{2})/,
+    /(\d{1,2})\s*5\s*\.\s*ค\.?\s*(25\d{2}|20\d{2})/
+   ];
+   for(const pattern of corruptMonthPatterns){
+    const bad=line.match(pattern);
+    if(bad&&+bad[1]>=1&&+bad[1]<=31){
+     const value=makeDate(bad[1],12,bad[2]);
+     if(value)dateCandidates.push({value,score:1});
+    }
+   }
+  }
+ }
+ dateCandidates.sort((a,b)=>b.score-a.score);
+ if(dateCandidates.length){const best=dateCandidates[0];if(best.score>=3)date=best.value;else if(best.score===1){date=best.value;dateEstimated=true;}}
+ const tm=norm(text).match(/(?:^|\D)([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?/);if(tm)time=`${tm[1].padStart(2,'0')}:${tm[2]}:${tm[3]||'00'}`;
+ // Find amount near its label, including OCR line breaks and large whitespace.
+ const amountLabels=/(?:จำนวน\s*เงิน|ยอด\s*เงิน|ยอดโอน|ยอดชำระ|จำนวนที่โอน|Amount|Total|Payment Amount)/i;
+ const moneyRe=/(?:฿\s*)?(\d[\d,]*[.]\d{2})\s*(?:THB|บาท|฿)?/i;
+ for(let i=0;i<lines.length;i++){
+   const label=norm(lines[i]);
+   if(!amountLabels.test(label)||/ค่าธรรมเนียม|fee|รหัส|หมายเลข/i.test(label))continue;
+   // Match the last decimal amount on the labeled line; otherwise inspect the following line.
+   let values=[...label.matchAll(new RegExp(moneyRe.source,'gi'))];
+   let found=values.length?values[values.length-1]:null;
+   if(!found&&i+1<lines.length){const next=norm(lines[i+1]);if(!/ค่าธรรมเนียม|fee|รหัส|หมายเลข/i.test(next))found=next.match(moneyRe)}
+   if(found){const value=Number(found[1].replace(/,/g,''));if(Number.isFinite(value)&&value>=0){amount=value;break}}
+ }
+ // Fallback for OCR that separates the amount label from its value or corrupts the label.
+ // Accept only a single distinct positive currency amount, excluding fee lines.
+ if(amount===null){
+   const candidates=[];
+   const currencyAmount=/(?:฿\s*)?(\d[\d,]*[.]\d{2})\s*(THB|บาท|฿)/gi;
+   for(let i=0;i<lines.length;i++){
+     const line=norm(lines[i]);
+     if(/ค่าธรรมเนียม|fee|รหัส|หมายเลข|reference|เลขที่/i.test(line))continue;
+     for(const m of line.matchAll(currencyAmount)){
+       const value=Number(m[1].replace(/,/g,''));
+       if(value>0&&Number.isFinite(value))candidates.push(value);
+     }
+   }
+   const distinct=[...new Set(candidates)];
+   if(distinct.length===1)amount=distinct[0];
+ }
+ // Prefer a labeled recipient, otherwise a merchant line. Avoid mistaking 'Scan to Pay' for a recipient.
+ const recipientLabels=/(?:ผู้รับเงิน|ชื่อผู้รับ|บัญชีผู้รับ|ชำระให้|ไปยัง|Merchant|Recipient)/i;
+ for(let i=0;i<lines.length;i++){
+  const x=lines[i];if(!recipientLabels.test(x))continue;
+  let candidate=x.replace(/^.*?(?:ผู้รับเงิน|ชื่อผู้รับ|บัญชีผู้รับ|ชำระให้|ไปยัง|Merchant|Recipient)\s*[:：]?\s*/i,'').trim();
+  if(!candidate&&lines[i+1])candidate=lines[i+1].trim();
+  if(candidate.length>=3&&!/^(?:เลขที่|หมายเลข|บัญชี|XXX|\d|รหัส)/i.test(candidate)){merchant=candidate;break}
+ }
+ if(!merchant){const candidates=lines.filter(x=>/(?:ร้าน|คาเฟ่|coffee|cafe|mezzo|amazon|7.eleven|lotus|grab|tungngernshop)/i.test(x)&&!/(?:เลขที่|รหัส|ค่าธรรมเนียม|scan to pay)/i.test(x));merchant=candidates[0]||''}
+ let category='อื่น ๆ';if(/กาแฟ|coffee|cafe|amazon|mezzo|อาหาร|restaurant|food/i.test(merchant))category='อาหารและเครื่องดื่ม';else if(/grab|taxi|bts|mrt|รถไฟ/i.test(merchant))category='เดินทาง';else if(/lotus|big c|makro|supermarket/i.test(merchant))category='ของใช้/ซูเปอร์มาร์เก็ต';else if(/7.eleven|เซเว่น/i.test(merchant))category='ซื้อของ';
+ return {date,time,amount,merchant,category,dateEstimated};
+}
+// Reuse one OCR worker for the lifetime of this page. Recreating it for every scan
+// forces the browser to initialize the Thai+English models repeatedly.
+let sharedOCRWorker=null;
+let sharedOCRWorkerPromise=null;
+async function getOCRWorker(status){
+ if(sharedOCRWorker)return sharedOCRWorker;
+ if(sharedOCRWorkerPromise)return sharedOCRWorkerPromise;
+ sharedOCRWorkerPromise=(async()=>{
+  if(!window.Tesseract){
+   status.textContent='กำลังโหลด OCR Engine...';
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error('โหลดไลบรารี OCR ไม่สำเร็จ โปรดตรวจสอบอินเทอร์เน็ต'));
+    document.head.appendChild(script);
+   });
+  }
+  status.textContent='กำลังเตรียมโมเดลภาษาไทยและอังกฤษ (ครั้งแรกอาจใช้เวลาสักครู่)...';
+  const worker=await Tesseract.createWorker('tha+eng',1,{
+   cacheMethod:'write',
+   logger:m=>{
+    const pct=Math.round((m.progress||0)*100);
+    if(m.status==='loading tesseract core')status.textContent='กำลังโหลด OCR Engine '+pct+'%';
+    else if(m.status==='loading language traineddata')status.textContent='กำลังดาวน์โหลดโมเดลภาษาไทยและอังกฤษ '+pct+'% (ทำครั้งแรกครั้งเดียว)';
+    else if(m.status==='initializing tesseract')status.textContent='กำลังเริ่มต้น OCR Engine...';
+    else if(m.status==='recognizing text')status.textContent='กำลังอ่านข้อความ '+pct+'%';
+   }
+  });
+  sharedOCRWorker=worker;
+  return worker;
+ })();
+ try{return await sharedOCRWorkerPromise;}catch(err){sharedOCRWorkerPromise=null;throw err;}
+}
+async function looksLikeKrungsriSlip(file){
+ const bitmap=await createImageBitmap(file);
+ try{
+  const w=bitmap.width,h=bitmap.height;
+  // Scan a wider top band: a slip may be centered inside a screenshot or photo.
+  const sw=Math.max(1,Math.floor(w*.48)),sh=Math.max(1,Math.floor(h*.24));
+  const canvas=document.createElement('canvas');canvas.width=sw;canvas.height=sh;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,sw,sh,0,0,sw,sh);
+  const d=ctx.getImageData(0,0,sw,sh).data;let gold=0;
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r>145&&g>105&&b<135&&r>b*1.35&&g>b*1.12)gold++;}
+  return gold/Math.max(1,sw*sh)>.0012;
+ }finally{bitmap.close()}
+}
+async function readHeaderDate(file,worker){
+ const bitmap=await createImageBitmap(file);
+ try{
+  const w=bitmap.width,h=bitmap.height;
+  // The transaction date is printed beside the title near the top. Include a taller band
+  // so this still works when the slip is centered within a screenshot/photo.
+  const cropY=0,cropH=Math.floor(h*.28);
+  const canvas=document.createElement('canvas');canvas.width=Math.round(w*4);canvas.height=Math.round(cropH*4);
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(bitmap,0,cropY,w,cropH,0,0,canvas.width,canvas.height);
+  const first=await worker.recognize(canvas);
+  let result=first.data.text.trim();
+  if(extractSlip(result).date)return result;
+  // A thresholded second pass helps with pale grey date text on patterned paper.
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+  for(let i=0;i<pixels.data.length;i+=4){const gray=.299*pixels.data[i]+.587*pixels.data[i+1]+.114*pixels.data[i+2];const out=gray<205?0:255;pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=out}
+  ctx.putImageData(pixels,0,0);
+  const second=await worker.recognize(canvas);
+  return result+'\n'+second.data.text.trim();
+ }finally{bitmap.close()}
+}
+let scanRange=null;
+function scanHistorical(){
+ const from=document.getElementById('from').value,to=document.getElementById('to').value;
+ if(!from||!to){alert('กรุณาเลือกทั้งวันที่เริ่มต้นและสิ้นสุด');return}
+ if(from>to){alert('วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด');return}
+ if(!document.getElementById('photos').files.length){alert('กรุณาเลือกรูปสลิปจาก Gallery ด้านบนก่อน');return}
+ scanOCR({from,to});
+}
+function detectSlipBank(raw){
+ const t=String(raw||'').toLowerCase().replace(/\s+/g,' ');
+ const banks=[
+  {name:'กสิกรไทย',re:/(ธนาคารกสิกรไทย|กสิกรไทย|k\s?bank|kbank|kasikorn)/i},
+  {name:'ไทยพาณิชย์',re:/(ไทยพาณิชย์|ไทยพานิชย์|scb|siam commercial)/i},
+  {name:'กรุงไทย',re:/(ธนาคารกรุงไทย|กรุงไทย|krungthai|\bktb\b)/i},
+  {name:'กรุงศรี',re:/(ธนาคารกรุงศรี|กรุงศรี|krungsri|\bbay\b)/i},
+  {name:'กรุงเทพ',re:/(ธนาคารกรุงเทพ|กรุงเทพ|bangkok bank|\bbbl\b)/i},
+  {name:'ttb',re:/(ทีเอ็มบีธนชาต|ธนาคารทหารไทยธนชาต|\bttb\b|tmbthanachart)/i}
+ ];
+ const found=banks.filter(b=>b.re.test(t)).map(b=>b.name);
+ return found.length===1?found[0]:found.length>1?'ตรวจสอบธนาคาร': '';
+}
+async function prepareSlipImage(file){
+ const bitmap=await createImageBitmap(file);
+ try{
+  // Cap image dimensions/pixels to avoid very large canvases that slow down OCR
+  // on ordinary laptops, while retaining enough resolution for Thai characters.
+  const maxSide=2000,maxPixels=4500000;
+  const scale=Math.min(1.5,maxSide/Math.max(bitmap.width,bitmap.height),Math.sqrt(maxPixels/(bitmap.width*bitmap.height)));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const image=ctx.getImageData(0,0,canvas.width,canvas.height),d=image.data;
+  // Mild grayscale + contrast enhancement; avoid aggressive thresholding that can erase Thai tone marks.
+  for(let i=0;i<d.length;i+=4){const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];const v=Math.max(0,Math.min(255,(gray-128)*1.18+128));d[i]=d[i+1]=d[i+2]=v;}
+  ctx.putImageData(image,0,0);return canvas;
+ }finally{bitmap.close()}
+}
+async function scanOCR(range=null){
+ scanRange=range;
+ const files=[...document.getElementById('photos').files].filter(f=>f.type.startsWith('image/'));
+ const status=document.getElementById('ocrStatus'),out=document.getElementById('ocrResults'),button=document.getElementById('ocrButton');
+ if(!files.length){status.textContent='กรุณาเลือกรูปภาพสลิปก่อน';return}
+ button.disabled=true;out.replaceChildren();pendingSlipReviews=[];const bulkBar=document.getElementById('bulkSaveBar');if(bulkBar)bulkBar.style.display='none';out.scrollIntoView({behavior:'smooth',block:'start'});let worker;let readyCount=0,reviewCount=0,failedCount=0;
+ try{
+  status.textContent='กำลังเตรียม OCR ภาษาไทยและอังกฤษใน Browser...';
+  worker=await getOCRWorker(status);
+  for(let i=0;i<files.length;i++){
+   const file=files[i];status.textContent=`กำลังอ่านรูป ${i+1}/${files.length}: ${file.name}`;
+   const card=document.createElement('div');card.className='card';
+   const title=document.createElement('h3');title.textContent=`รูป ${i+1}: ${file.name}`;card.appendChild(title);
+   const preview=document.createElement('img');preview.src=URL.createObjectURL(file);preview.alt='ภาพสลิปต้นฉบับ';preview.style.cssText='display:block;width:100%;max-height:360px;object-fit:contain;background:#f2f5f6;border-radius:12px;margin:10px 0';card.appendChild(preview);
+   const hint=document.createElement('p');hint.className='info';hint.textContent='ระบบอ่านภาพในอุปกรณ์นี้ ข้อมูลด้านล่างยังไม่ถูกบันทึกจนกว่าจะกดยืนยัน';card.appendChild(hint);
+   let rawText='';
+   try{const canvas=await prepareSlipImage(file);const result=await worker.recognize(canvas);rawText=(result.data.text||'').trim();}
+   catch(e){console.warn('OCR image preparation failed',e);failedCount++;const msg=document.createElement('div');msg.className='note';msg.textContent='อ่านภาพไม่สำเร็จ: '+e.message;card.appendChild(msg);out.appendChild(card);continue;}
+   let extracted=extractSlip(rawText);let bank=detectSlipBank(rawText);
+   // Krungsri slips may contain only a logo (not a readable bank name).
+   // Detect its gold mark locally, then OCR an enlarged header crop for date + bank text.
+   let krungsriByLogo=false;
+   try{krungsriByLogo=await looksLikeKrungsriSlip(file)}catch(e){console.warn('Bank logo check failed',e)}
+   // If the date is missing, always OCR a larger/upscaled header crop. Do not gate
+   // this on bank detection: logos can be outside the left edge when the slip is
+   // photographed, centered in a screenshot, or cropped by the user.
+   if(!extracted.date){
+    try{
+     status.textContent=`กำลังอ่านข้อความวันที่บริเวณหัวสลิป (${i+1}/${files.length})...`;
+     const headerText=await readHeaderDate(file,worker);
+     if(headerText){rawText+='\n[อ่านข้อความหัวสลิปซ้ำ]\n'+headerText;extracted=extractSlip(rawText);}
+     bank=detectSlipBank(rawText)||(krungsriByLogo?'กรุงศรี':bank);
+    }catch(e){console.warn('Header date OCR failed',e);if(krungsriByLogo)bank='กรุงศรี'}
+   }else if(!bank&&krungsriByLogo){bank='กรุงศรี'}
+   // Retry original pixels only when the enhanced pass produced very little text.
+   if(rawText.replace(/\s/g,'').length<18){try{const result=await worker.recognize(file);if((result.data.text||'').length>rawText.length){rawText=result.data.text.trim();extracted=extractSlip(rawText)}}catch(e){console.warn('Original image OCR retry failed',e)}}
+   const dateInput=document.createElement('input');dateInput.type='date';dateInput.setAttribute('aria-label','วันที่ธุรกรรม');
+   if(extracted.date){const parts=extracted.date.split('/');if(parts.length===3)dateInput.value=`${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`}
+   const amountInput=document.createElement('input');amountInput.type='number';amountInput.min='0';amountInput.step='0.01';amountInput.placeholder='ยอดเงินที่โอน';amountInput.value=extracted.amount===null?'':String(extracted.amount);
+   const nameInput=document.createElement('input');nameInput.type='text';nameInput.placeholder='ชื่อผู้รับเงิน / ร้านค้า';nameInput.value=extracted.merchant||'';
+   const bankSelect=document.createElement('select');['','กสิกรไทย','ไทยพาณิชย์','กรุงไทย','กรุงศรี','กรุงเทพ','ttb','ตรวจสอบธนาคาร'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v||'ไม่พบธนาคาร';bankSelect.appendChild(o)});bankSelect.value=bankSelect.querySelector(`option[value="${bank}"]`)?bank:'';
+   const categorySelect=document.createElement('select');categories.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;categorySelect.appendChild(o)});categorySelect.value=categories.includes(extracted.category)?extracted.category:'อื่น ๆ';
+   const form=document.createElement('div');form.className='split';form.style.marginTop='12px';
+   function addField(labelText,control,full=false){const wrap=document.createElement('div');if(full)wrap.style.gridColumn='1/-1';const label=document.createElement('label');label.textContent=labelText;wrap.append(label,control);form.appendChild(wrap)}
+   addField('วันที่ทำรายการ',dateInput);addField('ยอดเงิน (บาท)',amountInput);addField('ผู้รับเงิน / ร้านค้า',nameInput,true);addField('ธนาคารที่พบในสลิป',bankSelect);addField('หมวดหมู่',categorySelect);
+   const raw=document.createElement('details');raw.style.marginTop='12px';const summary=document.createElement('summary');summary.textContent='ดูข้อความ OCR ดิบ';raw.appendChild(summary);const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 system-ui;max-height:220px;overflow:auto;background:#edf3f4;color:#193148;padding:12px;border-radius:10px';pre.textContent=rawText||'ไม่พบข้อความในรูป';raw.appendChild(pre);
+   const state=document.createElement('div');state.className='note';state.style.margin='12px 0';state.textContent='รอตรวจสอบข้อมูลก่อนบันทึก';
+   card.append(form,state,raw);out.appendChild(card);
+   pendingSlipReviews.push({card,state,dateInput,amountInput,nameInput,bankSelect,categorySelect,time:extracted.time||'',range,saved:false});
+   const missing=[];if(!dateInput.value)missing.push('วันที่');if(!amountInput.value)missing.push('ยอดเงิน');if(!nameInput.value)missing.push('ผู้รับเงิน');
+   if(missing.length){reviewCount++;state.textContent='ต้องตรวจสอบเพิ่มเติม: '+missing.join(', ')}else if(extracted.dateEstimated){reviewCount++;state.textContent='⚠️ วันที่อาจเป็นค่าคาดการณ์จาก OCR • กรุณาเทียบกับภาพต้นฉบับก่อนยืนยัน'}else{reviewCount++;state.textContent='ตรวจพบข้อมูลเบื้องต้นครบแล้ว • โปรดตรวจสอบก่อนกดยืนยัน'}
+  }
+  const failedCountEl=document.getElementById('failedCount');if(failedCountEl)failedCountEl.textContent=failedCount;const bulkBar=document.getElementById('bulkSaveBar'),bulkBtn=document.getElementById('bulkSaveButton'),bulkHint=document.getElementById('bulkSaveHint');if(bulkBar){bulkBar.style.display=pendingSlipReviews.length?'block':'none';if(bulkBtn){bulkBtn.disabled=false;bulkBtn.textContent='บันทึกทั้งหมด'}if(bulkHint)bulkHint.textContent=`ตรวจสอบแล้ว ${pendingSlipReviews.length} รายการ • แก้ไขช่องที่ไม่ถูกต้อง แล้วกดยืนยันครั้งเดียว`;}status.textContent=`อ่านเสร็จ ${files.length} รูป • รอตรวจสอบ ${pendingSlipReviews.length} รายการ • อ่านไม่สำเร็จ ${failedCount} • ตรวจสอบแล้วกด “บันทึกทั้งหมด” ได้เลย`;
+ }catch(err){console.error('Sliply OCR failed:',err);if(status)status.textContent='OCR ไม่สำเร็จ: '+(err&&err.message?err.message:String(err));}
+ finally{button.disabled=false}
+}
+</script></body></html>
