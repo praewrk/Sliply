@@ -102,11 +102,19 @@ const dbReady=new Promise((resolve,reject)=>{
 });
 async function loadTransactions(){try{const d=await dbReady;const tx=d.transaction('transactions','readonly');const req=tx.objectStore('transactions').getAll();req.onsuccess=()=>{data=req.result.sort((a,b)=>b.date.localeCompare(a.date));render()}}catch(e){alert('ไม่สามารถเปิดฐานข้อมูลในเครื่อง: '+e.message)}}
 async function persistTransactions(){const d=await dbReady;return new Promise((resolve,reject)=>{const tx=d.transaction('transactions','readwrite');const store=tx.objectStore('transactions');store.clear();data.forEach(x=>store.put(x));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
-function transactionKey(x){return [x.date,x.amount.toFixed(2),x.name.trim().toLowerCase(),x.time||''].join('|')}
+function transactionKey(x){
+ if(x.ref)return ['REF',x.ref.trim().toUpperCase()].join('|');
+ return [x.date,x.amount.toFixed(2),x.name.trim().toLowerCase(),x.time||''].join('|');
+}
 async function storeSlip(x){
  await dbReady;
  const date=x.date.split('/').reverse().join('-');
- const record={id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),date,time:x.time,name:x.merchant||'ไม่ทราบผู้รับเงิน',amount:x.amount,category:x.category,bank:x.bank||'',excluded:false};
+ const record={
+  id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),
+  date,time:x.time,name:x.merchant||'ไม่ทราบผู้รับเงิน',
+  amount:x.amount,fee:x.fee??0,ref:x.ref||'',
+  category:x.category,bank:x.bank||'',excluded:false
+ };
  if(data.some(t=>transactionKey(t)===transactionKey(record)))return 'duplicate';
  applyRules(record);data.unshift(record);await persistTransactions();render();return 'saved';
 }
@@ -126,14 +134,12 @@ async function saveAllReviewed(){
  const btn=document.getElementById('bulkSaveButton'),hint=document.getElementById('bulkSaveHint');
  const active=pendingSlipReviews.filter(x=>!x.saved);
  if(!active.length){hint.textContent='ไม่มีรายการที่รอบันทึก';return}
- // Items outside the selected date range are intentionally skipped, not validation failures.
  const inRange=[],outside=[];
  for(const item of active){
   const dateValue=item.dateInput.value;
   if(item.range&&dateValue&&(dateValue<item.range.from||dateValue>item.range.to))outside.push(item);
   else inRange.push(item);
  }
- // Validate only the records that are eligible for import.
  let firstInvalid=null;
  for(const item of inRange){
   const dateValue=item.dateInput.value,amountRaw=item.amountInput.value,amount=Number(amountRaw),merchant=item.nameInput.value.trim();
@@ -153,7 +159,7 @@ async function saveAllReviewed(){
  for(const item of inRange){
   const dateValue=item.dateInput.value,[y,m,d]=dateValue.split('-');
   const amount=Number(item.amountInput.value);
-  const record={date:`${d}/${m}/${y}`,time:item.time||'',amount,merchant:item.nameInput.value.trim(),bank:item.bankSelect.value,category:item.categorySelect.value};
+  const record={date:`${d}/${m}/${y}`,time:item.time||'',amount,fee:item.fee??0,ref:item.ref||'',merchant:item.nameInput.value.trim(),bank:item.bankSelect.value,category:item.categorySelect.value};
   try{
    const outcome=await storeSlip(record);
    item.saved=true;item.state.textContent=outcome==='duplicate'?'พบรายการซ้ำ จึงไม่บันทึกซ้ำ':'บันทึกข้อมูลในเครื่องเรียบร้อย';
@@ -161,7 +167,6 @@ async function saveAllReviewed(){
    saved++;if(outcome==='duplicate')duplicates++;
   }catch(e){item.state.textContent='บันทึกไม่สำเร็จ: '+e.message;errors++}
  }
- // Remove successfully saved, duplicate, and out-of-range cards from the scan queue.
  const processed=[...outside,...inRange.filter(x=>x.saved)];
  processed.forEach(item=>item.card.remove());
  pendingSlipReviews=pendingSlipReviews.filter(x=>!x.saved);
@@ -194,90 +199,163 @@ function renderTrend(included,period,now){
  document.getElementById('chartCaption').textContent=period==='day'?'รายจ่ายวันนี้':period==='week'?'7 วันล่าสุด':'ตั้งแต่ต้นเดือนถึงวันนี้';
 }
 function render(){const q=(document.getElementById('search').value||'').toLowerCase();const visible=data.filter(x=>(filter==='all'||(filter==='excluded'?x.excluded:!x.excluded))&&x.name.toLowerCase().includes(q));document.getElementById('list').innerHTML=visible.length?visible.map(x=>`<div class="row"><div><strong>${escapeHTML(x.name)}</strong><small>${escapeHTML(x.date)} · ${escapeHTML(language==='en'?(uiWords[x.category]||x.category):x.category)} ${x.excluded?'<span class="badge">ไม่นับรายจ่าย</span>':''}</small><div class="actions"><button data-id="${escapeHTML(x.id)}" onclick="update(this.dataset.id,'edit')">✎ แก้ไข</button><button data-id="${escapeHTML(x.id)}" onclick="update(this.dataset.id,'exclude')">${x.excluded?'↩ นับรวม':'⊘ ไม่นับรวม'}</button><button class="danger" data-id="${escapeHTML(x.id)}" onclick="update(this.dataset.id,'delete')">ลบ</button></div></div><div class="money">${baht(x.amount)}</div></div>`).join(''):'<div class="empty">ไม่พบรายการ</div>';const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,startWeek=new Date(now);startWeek.setDate(now.getDate()-6);const weekStart=`${startWeek.getFullYear()}-${String(startWeek.getMonth()+1).padStart(2,'0')}-${String(startWeek.getDate()).padStart(2,'0')}`;const included=data.filter(x=>!x.excluded&&(period==='month'?x.date.startsWith(today.slice(0,7)):period==='day'?x.date===today:x.date>=weekStart&&x.date<=today));const total=included.reduce((s,x)=>s+x.amount,0);document.getElementById('total').textContent=baht(total);document.getElementById('count').textContent=included.length;document.getElementById('storedCount').textContent=data.length;document.getElementById('average').textContent=baht(total/(period==='month'?now.getDate():period==='week'?7:1));document.getElementById('periodLabel').textContent=period==='month'?'รายจ่ายเดือนนี้':period==='week'?'รายจ่ายสัปดาห์นี้':'รายจ่ายวันนี้';const cats={};included.forEach(x=>cats[x.category]=(cats[x.category]||0)+x.amount);document.getElementById('categories').innerHTML=Object.entries(cats).map(([k,v])=>`<div class="cat"><div class="row" style="padding:2px 0;border:0"><strong>${escapeHTML(language==='en'?(uiWords[k]||k):k)}</strong><span>${total?Math.round(v/total*100):0}% · ${baht(v)}</span></div><div class="track"><div class="fill" style="width:${total?v/total*100:0}%"></div></div></div>`).join('')||'<div class="empty">ยังไม่มีรายจ่าย</div>';renderTrend(included,period,now);document.getElementById('recent').innerHTML=included.slice().sort((a,b)=>(b.date+' '+(b.time||'')).localeCompare(a.date+' '+(a.time||''))).slice(0,5).map(x=>`<div class="row"><div><strong>${escapeHTML(x.name)}</strong><small>${escapeHTML(language==='en'?(uiWords[x.category]||x.category):x.category)}</small></div><div class="money">${baht(x.amount)}</div></div>`).join('')||'<div class="empty">ไม่มีรายการในช่วงที่เลือก</div>';if(language==='en')translateTree(document.getElementById('dashboard'));if(language==='en')translateTree(document.getElementById('transactions'));}function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function previewFiles(){const files=document.getElementById('photos').files;document.getElementById('photoStatus').textContent=files.length?`เลือกรูปแล้ว ${files.length} รูป (กำลังเตรียม OCR)`: 'กรุณาเลือกรูปก่อน'}function exportData(){let blob=new Blob([JSON.stringify({version:1,transactions:data},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='slipwise-demo.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function resetData(){if(confirm('ลบรายการที่บันทึกทั้งหมดในเครื่องนี้?')){data=[];save()}}loadTransactions();applyWidgets();applyLanguage();
-function extractSlip(raw){
- const text=raw.replace(/\r/g,'');
+
+function normThaiDigits(s){
+ return String(s||'').replace(/[๐-๙]/g,c=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(c)));
+}
+
+function extractSlip(raw, roi={}){
+ const combined=[roi.headerText,roi.bodyText,roi.refText,raw].filter(Boolean).join('\n');
+ const text=combined.replace(/\r/g,'');
  const lines=text.split('\n').map(x=>x.trim()).filter(Boolean);
- const norm=x=>x.replace(/[๐-๙]/g,c=>String('๐๑๒๓๔๕๖๗๘๙'.indexOf(c)));
- let date='',time='',amount=null,merchant='',dateEstimated=false;
- const months={'ม.ค':1,'ก.พ':2,'มี.ค':3,'เม.ย':4,'พ.ค':5,'มิ.ย':6,'ก.ค':7,'ส.ค':8,'ก.ย':9,'ต.ค':10,'พ.ย':11,'ธ.ค':12};
- // Parse each line independently; OCR sometimes inserts a spurious digit before the month.
+ const norm=normThaiDigits;
+
+ let date='',time='',amount=null,fee=null,merchant='',sender='',ref='',dateEstimated=false;
+
+ const monthAliases={
+  'มค':1,'กพ':2,'มีค':3,'เมย':4,'พค':5,'มิย':6,
+  'กค':7,'สค':8,'กย':9,'ตค':10,'พย':11,'ธค':12
+ };
+ const makeDate=(d,m,y)=>{
+  d=+d;m=+m;y=+y;
+  if(y>=2400)y-=543;
+  else if(y<100)y+=y>=50?1957:2000;
+  const c=new Date(Date.UTC(y,m-1,d));
+  return c.getUTCFullYear()===y&&c.getUTCMonth()===m-1&&c.getUTCDate()===d
+   ?`${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`:'';
+ };
+
  const dateCandidates=[];
  const dateRe=/(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{2,4})/g;
  const thaiRe=/(\d{1,2})\s*(ม\s*\.?\s*ค|ก\s*\.?\s*พ|มี\s*\.?\s*ค|เม\s*\.?\s*ย|พ\s*\.?\s*ค|มิ\s*\.?\s*ย|ก\s*\.?\s*ค|ส\s*\.?\s*ค|ก\s*\.?\s*ย|ต\s*\.?\s*ค|พ\s*\.?\s*ย|ธ\s*\.?\s*ค)\.?\s*(\d{2,4})/g;
- const makeDate=(d,m,y)=>{d=+d;m=+m;y=+y;if(y>=2400)y-=543;else if(y<100)y+=y>=50?1957:2000;const c=new Date(Date.UTC(y,m-1,d));return c.getUTCFullYear()===y&&c.getUTCMonth()===m-1&&c.getUTCDate()===d?`${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`:''};
- for(const rawLine of lines){
-  const line=norm(rawLine);
-  for(const match of line.matchAll(dateRe)){const value=makeDate(match[1],match[2],match[3]);if(value)dateCandidates.push({value,score:3})}
-  for(const match of line.matchAll(thaiRe)){
-   const monthKey=match[2].replace(/\s/g,'').replace(/\./g,'');
-   const monthAliases={'มค':1,'กพ':2,'มีค':3,'เมย':4,'พค':5,'มิย':6,'กค':7,'สค':8,'กย':9,'ตค':10,'พย':11,'ธค':12};
-   const value=makeDate(match[1],monthAliases[monthKey],match[3]);if(value)dateCandidates.push({value,score:3})
+
+ const headerLines=(roi.headerText||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const dateSources=[...headerLines.map(l=>({line:l,fromHeader:true})),...lines.map(l=>({line:l,fromHeader:false}))];
+ for(const item of dateSources){
+  const line=norm(item.line);
+  for(const m of line.matchAll(dateRe)){
+   const v=makeDate(m[1],m[2],m[3]);
+   if(v)dateCandidates.push({value:v,score:3});
   }
-  // Krungsri's tiny Thai month text is frequently misread by Tesseract.
-  // These are observed OCR variants from the same header date line:
-  // "05 5.A. 2569", "0565.0. 2569", and "05 9.ก.2569".
-  // Treat December only as an ESTIMATE; the review screen must require user confirmation.
-  if(/\d{1,2}:\d{2}/.test(line)){
-   const corruptMonthPatterns=[
-    /(\d{1,2})\s*5\s*\.\s*A\.?\s*(25\d{2}|20\d{2})/i,
-    /(\d{1,2})\s*65\s*\.\s*0\.?\s*(25\d{2}|20\d{2})/i,
-    /(\d{1,2})\s*9\s*\.\s*ก\.?\s*(25\d{2}|20\d{2})/,
-    /(\d{1,2})\s*5\s*\.\s*ค\.?\s*(25\d{2}|20\d{2})/
-   ];
-   for(const pattern of corruptMonthPatterns){
-    const bad=line.match(pattern);
-    if(bad&&+bad[1]>=1&&+bad[1]<=31){
-     const value=makeDate(bad[1],12,bad[2]);
-     if(value)dateCandidates.push({value,score:1});
-    }
+  for(const m of line.matchAll(thaiRe)){
+   const key=m[2].replace(/[\s.]/g,'');
+   const v=makeDate(m[1],monthAliases[key],m[3]);
+   if(v)dateCandidates.push({value:v,score:4});
+  }
+  if(item.fromHeader||/\d{1,2}:\d{2}/.test(line)){
+   const bad=line.match(/(\d{1,2})\s*(?:5|65|9|ธ)\s*\.?\s*(?:A|0|ก|ค)\.?\s*(25\d{2}|20\d{2})/i);
+   if(bad&&+bad[1]>=1&&+bad[1]<=31){
+    const v=makeDate(bad[1],12,bad[2]);
+    if(v)dateCandidates.push({value:v,score:1});
    }
   }
  }
  dateCandidates.sort((a,b)=>b.score-a.score);
- if(dateCandidates.length){const best=dateCandidates[0];if(best.score>=3)date=best.value;else if(best.score===1){date=best.value;dateEstimated=true;}}
- const tm=norm(text).match(/(?:^|\D)([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?/);if(tm)time=`${tm[1].padStart(2,'0')}:${tm[2]}:${tm[3]||'00'}`;
- // Find amount near its label, including OCR line breaks and large whitespace.
+ if(dateCandidates.length){
+  const best=dateCandidates[0];
+  date=best.value;
+  if(best.score<3)dateEstimated=true;
+ }
+
+ const tm=norm(text).match(/(?:^|\D)([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?/);
+ if(tm)time=`${tm[1].padStart(2,'0')}:${tm[2]}:${tm[3]||'00'}`;
+
+ const amtLines=(roi.bodyText?roi.bodyText+'\n'+raw:text).replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
  const amountLabels=/(?:จำนวน\s*เงิน|ยอด\s*เงิน|ยอดโอน|ยอดชำระ|จำนวนที่โอน|Amount|Total|Payment Amount)/i;
  const moneyRe=/(?:฿\s*)?(\d[\d,]*[.]\d{2})\s*(?:THB|บาท|฿)?/i;
- for(let i=0;i<lines.length;i++){
-   const label=norm(lines[i]);
-   if(!amountLabels.test(label)||/ค่าธรรมเนียม|fee|รหัส|หมายเลข/i.test(label))continue;
-   // Match the last decimal amount on the labeled line; otherwise inspect the following line.
-   let values=[...label.matchAll(new RegExp(moneyRe.source,'gi'))];
-   let found=values.length?values[values.length-1]:null;
-   if(!found&&i+1<lines.length){const next=norm(lines[i+1]);if(!/ค่าธรรมเนียม|fee|รหัส|หมายเลข/i.test(next))found=next.match(moneyRe)}
-   if(found){const value=Number(found[1].replace(/,/g,''));if(Number.isFinite(value)&&value>=0){amount=value;break}}
- }
- // Fallback for OCR that separates the amount label from its value or corrupts the label.
- // Accept only a single distinct positive currency amount, excluding fee lines.
- if(amount===null){
-   const candidates=[];
-   const currencyAmount=/(?:฿\s*)?(\d[\d,]*[.]\d{2})\s*(THB|บาท|฿)/gi;
-   for(let i=0;i<lines.length;i++){
-     const line=norm(lines[i]);
-     if(/ค่าธรรมเนียม|fee|รหัส|หมายเลข|reference|เลขที่/i.test(line))continue;
-     for(const m of line.matchAll(currencyAmount)){
-       const value=Number(m[1].replace(/,/g,''));
-       if(value>0&&Number.isFinite(value))candidates.push(value);
-     }
+
+ for(let i=0;i<amtLines.length;i++){
+  const label=norm(amtLines[i]);
+  if(/ค่าธรรมเนียม|fee/i.test(label)){
+   if(fee===null){
+    const fm=label.match(moneyRe);
+    if(fm)fee=Number(fm[1].replace(/,/g,''));
+    else if(i+1<amtLines.length){
+     const fmNext=norm(amtLines[i+1]).match(moneyRe);
+     if(fmNext)fee=Number(fmNext[1].replace(/,/g,''));
+    }
    }
-   const distinct=[...new Set(candidates)];
-   if(distinct.length===1)amount=distinct[0];
+   continue;
+  }
+  if(amount!==null||!amountLabels.test(label)||/รหัส|หมายเลข|อ้างอิง/i.test(label))continue;
+  const values=[...label.matchAll(new RegExp(moneyRe.source,'gi'))];
+  let found=values.length?values[values.length-1]:null;
+  if(!found&&i+1<amtLines.length){
+   const next=norm(amtLines[i+1]);
+   if(!/ค่าธรรมเนียม|fee|รหัส|หมายเลข/i.test(next))found=next.match(moneyRe);
+  }
+  if(found){
+   const v=Number(found[1].replace(/,/g,''));
+   if(Number.isFinite(v)&&v>=0)amount=v;
+  }
  }
- // Prefer a labeled recipient, otherwise a merchant line. Avoid mistaking 'Scan to Pay' for a recipient.
+ if(amount===null){
+  const cands=[];
+  const currRe=/(?:฿\s*)?(\d[\d,]*[.]\d{2})\s*(THB|บาท|฿)/gi;
+  for(const rawLine of amtLines){
+   const line=norm(rawLine);
+   if(/ค่าธรรมเนียม|fee|รหัส|หมายเลข|reference|เลขที่|อ้างอิง/i.test(line))continue;
+   for(const m of line.matchAll(currRe)){
+    const v=Number(m[1].replace(/,/g,''));
+    if(v>0&&Number.isFinite(v))cands.push(v);
+   }
+  }
+  const distinct=[...new Set(cands)];
+  if(distinct.length===1)amount=distinct[0];
+ }
+
+ const refSource=norm(roi.refText||text);
+ const refLabelMatch=refSource.match(/(?:หมายเลขอ้างอิง|เลขที่อ้างอิง|รหัสอ้างอิง|Reference(?:\s*No\.?)?|Ref\.?)\s*[:：]?\s*([A-Z0-9]{10,30})/i);
+ if(refLabelMatch){
+  ref=refLabelMatch[1].toUpperCase();
+ }else{
+  const refCodeMatch=refSource.match(/\b([A-Z]{2,5}\d{12,24}|\d{15,25})\b/);
+  if(refCodeMatch)ref=refCodeMatch[1];
+ }
+
  const recipientLabels=/(?:ผู้รับเงิน|ชื่อผู้รับ|บัญชีผู้รับ|ชำระให้|ไปยัง|Merchant|Recipient)/i;
  for(let i=0;i<lines.length;i++){
-  const x=lines[i];if(!recipientLabels.test(x))continue;
-  let candidate=x.replace(/^.*?(?:ผู้รับเงิน|ชื่อผู้รับ|บัญชีผู้รับ|ชำระให้|ไปยัง|Merchant|Recipient)\s*[:：]?\s*/i,'').trim();
-  if(!candidate&&lines[i+1])candidate=lines[i+1].trim();
-  if(candidate.length>=3&&!/^(?:เลขที่|หมายเลข|บัญชี|XXX|\d|รหัส)/i.test(candidate)){merchant=candidate;break}
+  const x=lines[i];
+  if(!recipientLabels.test(x))continue;
+  let cand=x.replace(/^.*?(?:ผู้รับเงิน|ชื่อผู้รับ|บัญชีผู้รับ|ชำระให้|ไปยัง|Merchant|Recipient)\s*[:：]?\s*/i,'').trim();
+  if(!cand&&lines[i+1])cand=lines[i+1].trim();
+  if(cand.length>=3&&!/^(?:เลขที่|หมายเลข|บัญชี|XXX|\d|รหัส)/i.test(cand)){merchant=cand;break;}
  }
- if(!merchant){const candidates=lines.filter(x=>/(?:ร้าน|คาเฟ่|coffee|cafe|mezzo|amazon|7.eleven|lotus|grab|tungngernshop)/i.test(x)&&!/(?:เลขที่|รหัส|ค่าธรรมเนียม|scan to pay)/i.test(x));merchant=candidates[0]||''}
- let category='อื่น ๆ';if(/กาแฟ|coffee|cafe|amazon|mezzo|อาหาร|restaurant|food/i.test(merchant))category='อาหารและเครื่องดื่ม';else if(/grab|taxi|bts|mrt|รถไฟ/i.test(merchant))category='เดินทาง';else if(/lotus|big c|makro|supermarket/i.test(merchant))category='ของใช้/ซูเปอร์มาร์เก็ต';else if(/7.eleven|เซเว่น/i.test(merchant))category='ซื้อของ';
- return {date,time,amount,merchant,category,dateEstimated};
+
+ const bodyLines=(roi.bodyText?roi.bodyText+'\n'+raw:text).replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const maskedAcctRe=/^(?=.*[xX*])(?:[xX*\d]{1,8}-){1,4}[xX*\d]{1,10}$/;
+ const noiseNameRe=/^(?:\[.*\]|โอนเงินสำเร็จ|รายการสำเร็จ|จำนวนเงิน|ค่าธรรมเนียม|หมายเลขอ้างอิง|สแกนตรวจสอบ|krungsri|กรุงศรี|mufg|\d[\d.,\s:\/-]*|thb)$/i;
+ const parties=[];
+ for(let idx=0;idx<bodyLines.length;idx++){
+  const cleaned=norm(bodyLines[idx]).replace(/\s+/g,'');
+  if(!maskedAcctRe.test(cleaned)||idx===0)continue;
+  for(const back of [1,2]){
+   if(idx-back<0)continue;
+   const cand=bodyLines[idx-back].trim();
+   if(cand.length>=2&&!noiseNameRe.test(cand)&&!maskedAcctRe.test(norm(cand).replace(/\s+/g,''))){
+    if(!parties.some(p=>p.acct===cleaned))parties.push({name:cand,acct:cleaned});
+    break;
+   }
+  }
+ }
+ if(parties.length>=1)sender=parties[0].name;
+ if(!merchant&&parties.length>=2)merchant=parties[1].name;
+ else if(!merchant&&parties.length===1)merchant=parties[0].name;
+
+ if(!merchant){
+  const candidates=lines.filter(x=>/(?:ร้าน|คาเฟ่|coffee|cafe|mezzo|amazon|7.eleven|lotus|grab|tungngernshop|นาย|นาง|น\.ส\.|บริษัท|หจก\.)/i.test(x)&&!/(?:เลขที่|รหัส|ค่าธรรมเนียม|scan to pay|สแกนตรวจสอบ)/i.test(x));
+  merchant=candidates[0]||'';
+ }
+
+ let category='อื่น ๆ';
+ if(/กาแฟ|coffee|cafe|amazon|mezzo|อาหาร|restaurant|food/i.test(merchant))category='อาหารและเครื่องดื่ม';
+ else if(/grab|taxi|bts|mrt|รถไฟ/i.test(merchant))category='เดินทาง';
+ else if(/lotus|big c|makro|supermarket/i.test(merchant))category='ของใช้/ซูเปอร์มาร์เก็ต';
+ else if(/7.eleven|เซเว่น/i.test(merchant))category='ซื้อของ';
+
+ return {date,time,amount,fee,merchant,sender,ref,category,dateEstimated};
 }
-// Reuse one OCR worker for the lifetime of this page. Recreating it for every scan
-// forces the browser to initialize the Thai+English models repeatedly.
+
 let sharedOCRWorker=null;
 let sharedOCRWorkerPromise=null;
 async function getOCRWorker(status){
@@ -297,6 +375,10 @@ async function getOCRWorker(status){
   status.textContent='กำลังเตรียมโมเดลภาษาไทยและอังกฤษ (ครั้งแรกอาจใช้เวลาสักครู่)...';
   const worker=await Tesseract.createWorker('tha+eng',1,{
    cacheMethod:'write',
+   config:{
+    load_system_dawg:'0',
+    load_number_dawg:'0'
+   },
    logger:m=>{
     const pct=Math.round((m.progress||0)*100);
     if(m.status==='loading tesseract core')status.textContent='กำลังโหลด OCR Engine '+pct+'%';
@@ -305,16 +387,21 @@ async function getOCRWorker(status){
     else if(m.status==='recognizing text')status.textContent='กำลังอ่านข้อความ '+pct+'%';
    }
   });
+  await worker.setParameters({
+   tessedit_pageseg_mode:'6',
+   user_defined_dpi:'300',
+   preserve_interword_spaces:'1'
+  });
   sharedOCRWorker=worker;
   return worker;
  })();
  try{return await sharedOCRWorkerPromise;}catch(err){sharedOCRWorkerPromise=null;throw err;}
 }
+
 async function looksLikeKrungsriSlip(file){
  const bitmap=await createImageBitmap(file);
  try{
   const w=bitmap.width,h=bitmap.height;
-  // Scan a wider top band: a slip may be centered inside a screenshot or photo.
   const sw=Math.max(1,Math.floor(w*.48)),sh=Math.max(1,Math.floor(h*.24));
   const canvas=document.createElement('canvas');canvas.width=sw;canvas.height=sh;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,sw,sh,0,0,sw,sh);
@@ -323,29 +410,77 @@ async function looksLikeKrungsriSlip(file){
   return gold/Math.max(1,sw*sh)>.0012;
  }finally{bitmap.close()}
 }
+
+function renderCroppedEnhancedCanvas(bitmap,rect,targetWidth,softLevels=true){
+ const sx=Math.max(0,Math.floor(bitmap.width*rect.x));
+ const sy=Math.max(0,Math.floor(bitmap.height*rect.y));
+ const sw=Math.max(1,Math.floor(bitmap.width*rect.w));
+ const sh=Math.max(1,Math.floor(bitmap.height*rect.h));
+ const scale=Math.min(4,Math.max(1.2,targetWidth/sw));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(sw*scale));
+ canvas.height=Math.max(1,Math.round(sh*scale));
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.fillStyle='#fff';
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+ if(softLevels){
+  const img=ctx.getImageData(0,0,canvas.width,canvas.height),d=img.data;
+  const blackPt=42,whitePt=218,span=whitePt-blackPt;
+  for(let i=0;i<d.length;i+=4){
+   const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+   const v=g>=whitePt?255:Math.max(0,Math.min(255,((g-blackPt)/span)*255));
+   d[i]=d[i+1]=d[i+2]=v;
+  }
+  ctx.putImageData(img,0,0);
+ }
+ return canvas;
+}
+
+async function prepareSlipImage(file){
+ const bitmap=await createImageBitmap(file);
+ try{
+  return renderCroppedEnhancedCanvas(bitmap,{x:0,y:0,w:1,h:1},1550,true);
+ }finally{bitmap.close();}
+}
+
+async function readSlipZones(file,worker){
+ const bitmap=await createImageBitmap(file);
+ try{
+  const isTallSlip=(bitmap.height/Math.max(1,bitmap.width))>=1.35;
+  if(!isTallSlip)return {headerText:'',bodyText:'',refText:''};
+
+  await worker.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'300',preserve_interword_spaces:'1'});
+  const hRes=await worker.recognize(renderCroppedEnhancedCanvas(bitmap,{x:0.16,y:0.00,w:0.82,h:0.16},1450,true));
+  const bRes=await worker.recognize(renderCroppedEnhancedCanvas(bitmap,{x:0.14,y:0.14,w:0.84,h:0.52},1550,true));
+  const rRes=await worker.recognize(renderCroppedEnhancedCanvas(bitmap,{x:0.02,y:0.50,w:0.62,h:0.28},1400,true));
+
+  let headerText=(hRes.data.text||'').trim();
+  if(!extractSlip('',{headerText}).date){
+   await worker.setParameters({tessedit_pageseg_mode:'7'});
+   const dRes=await worker.recognize(renderCroppedEnhancedCanvas(bitmap,{x:0.17,y:0.055,w:0.75,h:0.065},1600,true));
+   headerText+='\n'+(dRes.data.text||'').trim();
+   await worker.setParameters({tessedit_pageseg_mode:'6'});
+  }
+  return {
+   headerText,
+   bodyText:(bRes.data.text||'').trim(),
+   refText:(rRes.data.text||'').trim()
+  };
+ }finally{bitmap.close();}
+}
+
 async function readHeaderDate(file,worker){
  const bitmap=await createImageBitmap(file);
  try{
-  const w=bitmap.width,h=bitmap.height;
-  // The transaction date is printed beside the title near the top. Include a taller band
-  // so this still works when the slip is centered within a screenshot/photo.
-  const cropY=0,cropH=Math.floor(h*.28);
-  const canvas=document.createElement('canvas');canvas.width=Math.round(w*4);canvas.height=Math.round(cropH*4);
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(bitmap,0,cropY,w,cropH,0,0,canvas.width,canvas.height);
-  const first=await worker.recognize(canvas);
-  let result=first.data.text.trim();
-  if(extractSlip(result).date)return result;
-  // A thresholded second pass helps with pale grey date text on patterned paper.
-  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
-  for(let i=0;i<pixels.data.length;i+=4){const gray=.299*pixels.data[i]+.587*pixels.data[i+1]+.114*pixels.data[i+2];const out=gray<205?0:255;pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=out}
-  ctx.putImageData(pixels,0,0);
-  const second=await worker.recognize(canvas);
-  return result+'\n'+second.data.text.trim();
- }finally{bitmap.close()}
+  await worker.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'300',preserve_interword_spaces:'1'});
+  const res=await worker.recognize(renderCroppedEnhancedCanvas(bitmap,{x:0.16,y:0,w:0.82,h:0.20},1550,true));
+  return (res.data.text||'').trim();
+ }finally{bitmap.close();}
 }
+
 let scanRange=null;
 function scanHistorical(){
  const from=document.getElementById('from').value,to=document.getElementById('to').value;
@@ -367,28 +502,13 @@ function detectSlipBank(raw){
  const found=banks.filter(b=>b.re.test(t)).map(b=>b.name);
  return found.length===1?found[0]:found.length>1?'ตรวจสอบธนาคาร': '';
 }
-async function prepareSlipImage(file){
- const bitmap=await createImageBitmap(file);
- try{
-  // Cap image dimensions/pixels to avoid very large canvases that slow down OCR
-  // on ordinary laptops, while retaining enough resolution for Thai characters.
-  const maxSide=2000,maxPixels=4500000;
-  const scale=Math.min(1.5,maxSide/Math.max(bitmap.width,bitmap.height),Math.sqrt(maxPixels/(bitmap.width*bitmap.height)));
-  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-  const image=ctx.getImageData(0,0,canvas.width,canvas.height),d=image.data;
-  // Mild grayscale + contrast enhancement; avoid aggressive thresholding that can erase Thai tone marks.
-  for(let i=0;i<d.length;i+=4){const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];const v=Math.max(0,Math.min(255,(gray-128)*1.18+128));d[i]=d[i+1]=d[i+2]=v;}
-  ctx.putImageData(image,0,0);return canvas;
- }finally{bitmap.close()}
-}
+
 async function scanOCR(range=null){
  scanRange=range;
  const files=[...document.getElementById('photos').files].filter(f=>f.type.startsWith('image/'));
  const status=document.getElementById('ocrStatus'),out=document.getElementById('ocrResults'),button=document.getElementById('ocrButton');
  if(!files.length){status.textContent='กรุณาเลือกรูปภาพสลิปก่อน';return}
- button.disabled=true;out.replaceChildren();pendingSlipReviews=[];const bulkBar=document.getElementById('bulkSaveBar');if(bulkBar)bulkBar.style.display='none';out.scrollIntoView({behavior:'smooth',block:'start'});let worker;let readyCount=0,reviewCount=0,failedCount=0;
+ button.disabled=true;out.replaceChildren();pendingSlipReviews=[];const bulkBar=document.getElementById('bulkSaveBar');if(bulkBar)bulkBar.style.display='none';out.scrollIntoView({behavior:'smooth',block:'start'});let worker;let reviewCount=0,failedCount=0;
  try{
   status.textContent='กำลังเตรียม OCR ภาษาไทยและอังกฤษใน Browser...';
   worker=await getOCRWorker(status);
@@ -399,26 +519,53 @@ async function scanOCR(range=null){
    const preview=document.createElement('img');preview.src=URL.createObjectURL(file);preview.alt='ภาพสลิปต้นฉบับ';preview.style.cssText='display:block;width:100%;max-height:360px;object-fit:contain;background:#f2f5f6;border-radius:12px;margin:10px 0';card.appendChild(preview);
    const hint=document.createElement('p');hint.className='info';hint.textContent='ระบบอ่านภาพในอุปกรณ์นี้ ข้อมูลด้านล่างยังไม่ถูกบันทึกจนกว่าจะกดยืนยัน';card.appendChild(hint);
    let rawText='';
-   try{const canvas=await prepareSlipImage(file);const result=await worker.recognize(canvas);rawText=(result.data.text||'').trim();}
-   catch(e){console.warn('OCR image preparation failed',e);failedCount++;const msg=document.createElement('div');msg.className='note';msg.textContent='อ่านภาพไม่สำเร็จ: '+e.message;card.appendChild(msg);out.appendChild(card);continue;}
-   let extracted=extractSlip(rawText);let bank=detectSlipBank(rawText);
-   // Krungsri slips may contain only a logo (not a readable bank name).
-   // Detect its gold mark locally, then OCR an enlarged header crop for date + bank text.
+   try{
+    await worker.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'300',preserve_interword_spaces:'1'});
+    const canvas=await prepareSlipImage(file);
+    const result=await worker.recognize(canvas);
+    rawText=(result.data.text||'').trim();
+   }catch(e){
+    console.warn('OCR image preparation failed',e);failedCount++;
+    const msg=document.createElement('div');msg.className='note';msg.textContent='อ่านภาพไม่สำเร็จ: '+e.message;card.appendChild(msg);out.appendChild(card);continue;
+   }
+   let zones={headerText:'',bodyText:'',refText:''};
+   try{
+    status.textContent=`กำลังอ่านแยกโซนข้อความ (${i+1}/${files.length})...`;
+    zones=await readSlipZones(file,worker);
+    const zoneBlocks=[
+     zones.headerText?'[โซนหัวสลิป]\n'+zones.headerText:'',
+     zones.bodyText?'[โซนรายชื่อและยอดเงิน]\n'+zones.bodyText:'',
+     zones.refText?'[โซนหมายเลขอ้างอิง]\n'+zones.refText:''
+    ].filter(Boolean);
+    if(zoneBlocks.length)rawText=(rawText?rawText+'\n\n':'')+zoneBlocks.join('\n\n');
+   }catch(e){console.warn('Zone OCR failed',e)}
+
+   let extracted=extractSlip(rawText,zones);
+   let bank=detectSlipBank(rawText);
    let krungsriByLogo=false;
    try{krungsriByLogo=await looksLikeKrungsriSlip(file)}catch(e){console.warn('Bank logo check failed',e)}
-   // If the date is missing, always OCR a larger/upscaled header crop. Do not gate
-   // this on bank detection: logos can be outside the left edge when the slip is
-   // photographed, centered in a screenshot, or cropped by the user.
    if(!extracted.date){
     try{
      status.textContent=`กำลังอ่านข้อความวันที่บริเวณหัวสลิป (${i+1}/${files.length})...`;
      const headerText=await readHeaderDate(file,worker);
-     if(headerText){rawText+='\n[อ่านข้อความหัวสลิปซ้ำ]\n'+headerText;extracted=extractSlip(rawText);}
+     if(headerText){
+      rawText+='\n[อ่านข้อความหัวสลิปซ้ำ]\n'+headerText;
+      zones.headerText=(zones.headerText?zones.headerText+'\n':'')+headerText;
+      extracted=extractSlip(rawText,zones);
+     }
      bank=detectSlipBank(rawText)||(krungsriByLogo?'กรุงศรี':bank);
     }catch(e){console.warn('Header date OCR failed',e);if(krungsriByLogo)bank='กรุงศรี'}
    }else if(!bank&&krungsriByLogo){bank='กรุงศรี'}
-   // Retry original pixels only when the enhanced pass produced very little text.
-   if(rawText.replace(/\s/g,'').length<18){try{const result=await worker.recognize(file);if((result.data.text||'').length>rawText.length){rawText=result.data.text.trim();extracted=extractSlip(rawText)}}catch(e){console.warn('Original image OCR retry failed',e)}}
+   if(rawText.replace(/\s/g,'').length<18){
+    try{
+     const result=await worker.recognize(file);
+     if((result.data.text||'').length>rawText.length){
+      rawText=result.data.text.trim();
+      extracted=extractSlip(rawText,zones);
+      bank=detectSlipBank(rawText)||(krungsriByLogo?'กรุงศรี':bank);
+     }
+    }catch(e){console.warn('Original image OCR retry failed',e)}
+   }
    const dateInput=document.createElement('input');dateInput.type='date';dateInput.setAttribute('aria-label','วันที่ธุรกรรม');
    if(extracted.date){const parts=extracted.date.split('/');if(parts.length===3)dateInput.value=`${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`}
    const amountInput=document.createElement('input');amountInput.type='number';amountInput.min='0';amountInput.step='0.01';amountInput.placeholder='ยอดเงินที่โอน';amountInput.value=extracted.amount===null?'':String(extracted.amount);
@@ -428,10 +575,22 @@ async function scanOCR(range=null){
    const form=document.createElement('div');form.className='split';form.style.marginTop='12px';
    function addField(labelText,control,full=false){const wrap=document.createElement('div');if(full)wrap.style.gridColumn='1/-1';const label=document.createElement('label');label.textContent=labelText;wrap.append(label,control);form.appendChild(wrap)}
    addField('วันที่ทำรายการ',dateInput);addField('ยอดเงิน (บาท)',amountInput);addField('ผู้รับเงิน / ร้านค้า',nameInput,true);addField('ธนาคารที่พบในสลิป',bankSelect);addField('หมวดหมู่',categorySelect);
+   card.appendChild(form);
+   const extraParts=[];
+   if(extracted.sender)extraParts.push('ผู้โอน: '+extracted.sender);
+   if(extracted.fee!==null)extraParts.push('ค่าธรรมเนียม: '+extracted.fee.toFixed(2)+' บาท');
+   if(extracted.ref)extraParts.push('อ้างอิง: '+extracted.ref);
+   if(extraParts.length){
+    const extraInfo=document.createElement('p');
+    extraInfo.className='info';
+    extraInfo.style.margin='8px 0 0';
+    extraInfo.textContent=extraParts.join(' • ');
+    card.appendChild(extraInfo);
+   }
    const raw=document.createElement('details');raw.style.marginTop='12px';const summary=document.createElement('summary');summary.textContent='ดูข้อความ OCR ดิบ';raw.appendChild(summary);const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 system-ui;max-height:220px;overflow:auto;background:#edf3f4;color:#193148;padding:12px;border-radius:10px';pre.textContent=rawText||'ไม่พบข้อความในรูป';raw.appendChild(pre);
    const state=document.createElement('div');state.className='note';state.style.margin='12px 0';state.textContent='รอตรวจสอบข้อมูลก่อนบันทึก';
-   card.append(form,state,raw);out.appendChild(card);
-   pendingSlipReviews.push({card,state,dateInput,amountInput,nameInput,bankSelect,categorySelect,time:extracted.time||'',range,saved:false});
+   card.append(state,raw);out.appendChild(card);
+   pendingSlipReviews.push({card,state,dateInput,amountInput,nameInput,bankSelect,categorySelect,time:extracted.time||'',fee:extracted.fee??0,ref:extracted.ref||'',range,saved:false});
    const missing=[];if(!dateInput.value)missing.push('วันที่');if(!amountInput.value)missing.push('ยอดเงิน');if(!nameInput.value)missing.push('ผู้รับเงิน');
    if(missing.length){reviewCount++;state.textContent='ต้องตรวจสอบเพิ่มเติม: '+missing.join(', ')}else if(extracted.dateEstimated){reviewCount++;state.textContent='⚠️ วันที่อาจเป็นค่าคาดการณ์จาก OCR • กรุณาเทียบกับภาพต้นฉบับก่อนยืนยัน'}else{reviewCount++;state.textContent='ตรวจพบข้อมูลเบื้องต้นครบแล้ว • โปรดตรวจสอบก่อนกดยืนยัน'}
   }
