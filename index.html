@@ -368,7 +368,8 @@ function extractSlip(raw, roi={}){
  }
 
  let category='อื่น ๆ';
- if(/กาแฟ|coffee|cafe|amazon|mezzo|อาหาร|restaurant|food/i.test(merchant))category='อาหารและเครื่องดื่ม';
+ const foodAndDrinkRe=/(?:ข้าว|ขนม|ผลไม้|cafe|คาเฟ่|coffee|กาแฟ|ชา|นม|นมสด|ชานม|น้ำผลไม้|น้ำดื่ม|เครื่องดื่ม|เบเกอรี่|bakery|เค้ก|ไอศกรีม|ก๋วยเตี๋ยว|บะหมี่|ราเมง|ซูชิ|หมูกระทะ|ชาบู|สุกี้|อาหาร|restaurant|food|kitchen|ครัว|mezzo|amazon|starbucks|kfc|mcdonald|pizza)/i;
+ if(foodAndDrinkRe.test(merchant))category='อาหารและเครื่องดื่ม';
  else if(/grab|taxi|bts|mrt|รถไฟ/i.test(merchant))category='เดินทาง';
  else if(/lotus|big c|makro|supermarket/i.test(merchant))category='ของใช้/ซูเปอร์มาร์เก็ต';
  else if(/7.eleven|เซเว่น/i.test(merchant))category='ซื้อของ';
