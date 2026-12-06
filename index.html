@@ -1,12 +1,12 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sliply • Local AI</title><style>
 :root{--navy:#102b49;--green:#087f63;--bg:#f3f6f7;--text:#193148;--card:#fff;--muted:#738291}*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text)}.app{max-width:520px;margin:auto;min-height:100vh;padding:20px 18px 95px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:27px;font-weight:850;color:var(--navy)}.brand span{color:var(--green)}.pill{font-size:11px;color:#087f63;background:#ddf5ed;border-radius:20px;padding:6px 10px}.tabs{display:flex;background:#e8edef;padding:5px;border-radius:13px;margin:17px 0;gap:4px}.tabs button{flex:1}.tabs button.active,.primary{background:var(--green);color:white}.card{background:var(--card);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 4px 18px #132e4310}.hero{background:linear-gradient(125deg,#102b49,#144b56);color:white}.hero .amount{font-size:38px;font-weight:800;margin:10px 0}.muted{color:var(--muted);font-size:13px}.hero .muted{color:#c7dfdd}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{font-size:22px;font-weight:750}.positive{color:var(--green)}h2{font-size:22px;margin:18px 0 8px}h3{font-size:15px;margin:0 0 15px}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 13px;background:#e9eff1;color:var(--text)}button.active{background:var(--green);color:#fff}.primary{width:100%;font-weight:700;padding:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e9edef}.row:last-child{border-bottom:0}.row strong{font-size:15px}.row small{display:block;color:var(--muted);margin-top:3px}.money{white-space:nowrap;font-weight:800}.badge{background:#eef0f2;color:#687887;padding:3px 8px;border-radius:9px;font-size:11px}.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.actions button{font-size:12px;padding:7px}.danger{color:#b52b36;background:#fff0f1}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:flex;justify-content:space-around;background:#fff;border-top:1px solid #e5ebed;padding:9px 5px 14px;box-shadow:0 -5px 20px #17334b12}nav button{background:none;font-size:12px;display:grid;gap:4px;justify-items:center;color:#738291;padding:5px}nav button.active{background:var(--green);color:#fff;font-weight:800;border-radius:13px}nav button.active .icon{color:#fff}.dark nav button.active{background:#0b9675;color:#fff}nav .icon{font-size:23px}section{display:none}section.active{display:block}input,select{width:100%;min-width:0;max-width:100%;border:1px solid #dce5e8;border-radius:11px;padding:11px;background:white;color:var(--text)}input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;font-size:13px;padding:10px 8px;-webkit-appearance:none;appearance:none}input[type="date"]::-webkit-date-and-time-value{text-align:left;min-width:0;max-width:100%}input[type="date"]::-webkit-datetime-edit-era-field{display:none;font-size:0;width:0;padding:0;margin:0}@media (max-width:420px){input[type="date"]{font-size:12px;padding:10px 6px}}label{display:block;font-size:13px;margin:12px 0 5px}.chart{height:125px;display:flex;align-items:end;justify-content:space-around;gap:8px;border-bottom:1px solid #cbd7db;padding:5px 8px}.bar{flex:1;max-width:34px;border-radius:7px 7px 0 0;background:linear-gradient(#20ac8c,#8bdfcb)}.cat{margin:12px 0}.track{height:9px;background:#e8eeee;border-radius:9px;overflow:hidden;margin-top:5px}.fill{height:100%;background:var(--green)}.info{font-size:12px;color:#627888;line-height:1.7}.empty{padding:22px;text-align:center;color:#788997}.note{background:#e6f5ef;color:#176e59;border-radius:13px;padding:13px;font-size:13px}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.split>div{min-width:0;overflow:hidden}.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.card-head h3{margin:0;flex:1;min-width:0;word-break:break-word}.remove-item-btn{flex-shrink:0;font-size:12px;padding:7px 10px}.toggle{display:flex;justify-content:space-between;align-items:center}.dark{--bg:#09192a;--text:#e8f1f5;--card:#132b40;--muted:#9ab0bf}.dark nav{background:#132b40;border-color:#264054}.dark button:not(.primary):not(.active){background:#244053;color:#e8f1f5}.dark input,.dark select{background:#183448;color:white;border-color:#345063}.dark .row{border-color:#345063}.dark .tabs{background:#193448}.dark .badge{background:#294559;color:#c4d6df}.dark .note{background:#164338;color:#b1f2d8}.dark .hero{background:linear-gradient(120deg,#1c4a68,#08694f)}
 .edit-overlay{position:fixed;inset:0;background:#0a223b88;display:none;align-items:center;justify-content:center;z-index:100;padding:18px}.edit-overlay.show{display:flex}.edit-panel{background:var(--card);color:var(--text);width:min(440px,100%);padding:22px;border-radius:18px;box-shadow:0 15px 55px #0004}.edit-buttons{display:flex;gap:10px;margin-top:20px}.edit-buttons button{flex:1}.edit-panel label{font-weight:650}</style></head><body><div class="app"><div class="top"><div class="brand">Slip<span>ly</span></div><span class="pill">LOCAL • ข้อมูลในเครื่อง</span></div><section id="dashboard" class="active"><h2><span data-i18n="dashboard">ภาพรวม</span> <button style="float:right;font-size:12px" onclick="openWidgets()">⚙ ปรับแต่ง</button></h2><div class="tabs"><button onclick="setPeriod('day',this)">วัน</button><button onclick="setPeriod('week',this)">สัปดาห์</button><button class="active" onclick="setPeriod('month',this)">เดือน</button></div><div class="card hero" data-widget="total"><div id="periodLabel">รายจ่ายเดือนนี้</div><div class="amount" id="total">฿0</div><div class="muted">ข้อมูลจากสลิปที่บันทึกไว้ในเครื่องนี้</div></div><div class="grid" data-widget="metrics"><div class="card"><div class="muted">เฉลี่ยต่อวัน</div><div class="metric" id="average">฿0</div></div><div class="card"><div class="muted">จำนวนรายการ</div><div class="metric" id="count">0</div></div></div><div class="card" data-widget="trend"><h3>แนวโน้มรายจ่ายตามช่วงที่เลือก</h3><div class="chart" id="spendingChart"></div><div class="muted" id="chartCaption" style="margin-top:9px;text-align:center"></div></div><div class="card" data-widget="categories"><h3>สัดส่วนรายจ่ายตามหมวดหมู่</h3><div id="categories"></div></div><div class="card" data-widget="recent"><h3>รายการล่าสุด</h3><div id="recent"></div></div></section><section id="transactions"><h2 data-i18n="transactions">รายการ</h2><input id="search" placeholder="ค้นหาร้านหรือผู้รับเงิน" oninput="render()"><div class="tabs"><button class="active" onclick="setFilter('all',this)">ทั้งหมด</button><button onclick="setFilter('expense',this)">รายจ่าย</button><button onclick="setFilter('excluded',this)">ไม่นับรวม</button></div><div class="card" id="list"></div></section><section id="scanner"><h2 data-i18n="scanner">สแกนสลิป</h2><div class="note">Sliply • ประมวลผลภาพใน Browser เท่านั้น • ระบบจะแสดงข้อมูลให้ตรวจสอบและยืนยันก่อนบันทึกทุกครั้ง</div><div class="card"><h3>เลือกรูปสลิปจาก Gallery</h3><input id="photos" type="file" accept="image/*" multiple><p id="photoStatus" class="info">ยังไม่ได้เลือกรูป</p><button class="primary" id="ocrButton" onclick="scanOCR()">อ่านสลิปและตรวจสอบข้อมูล</button><div id="ocrStatus" class="info" role="status" style="margin-top:12px"></div></div><div class="card"><h3>สแกนสลิปย้อนหลังตามช่วงวันที่</h3><p class="info">เลือกรูปสลิปหลายใบด้านบนก่อน แล้วกำหนดวันที่เริ่มต้นและสิ้นสุด ระบบจะตรวจวันที่ธุรกรรมจากสลิป ไม่ใช่วันที่ไฟล์รูป</p><div class="split"><div><label>จากวันที่</label><input type="date" id="from"></div><div><label>ถึงวันที่</label><input type="date" id="to"></div></div><button class="primary" style="margin-top:16px" onclick="scanHistorical()">สแกนและบันทึกตามช่วงวันที่</button></div><div id="bulkSaveBar" class="card" style="display:none;position:sticky;top:8px;z-index:5"><div class="row" style="align-items:center"><div><strong>ตรวจสอบสลิปครบแล้ว?</strong><div id="bulkSaveHint" class="info">แก้ไขข้อมูลที่ไม่ถูกต้อง แล้วกดบันทึกทั้งหมด</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="bulkSaveButton" onclick="saveAllReviewed()">บันทึกทั้งหมด</button><button id="clearScanButton" onclick="clearScanQueue()">Clear รายการสแกน</button></div></div></div><div id="ocrResults"></div><div class="grid"><div class="card"><div class="muted">บันทึกในเครื่อง</div><div class="metric" id="storedCount">0</div></div><div class="card"><div class="muted">อ่านไม่สำเร็จ</div><div class="metric" id="failedCount">0</div></div></div><div class="note">🔒 🔒 ภาพสลิปประมวลผลใน Browser ไม่ส่งภาพไปยังบริการ OCR • ดาวน์โหลดไลบรารีและโมเดลภาษาเมื่อจำเป็น (เก็บ Cache เพื่อใช้ซ้ำ) • ไม่เก็บสำเนาภาพ</div></section><section id="settings"><h2 data-i18n="settings">ตั้งค่า</h2>
-<div class="card"><h3>Google Sheet Sync (ชีตส่วนตัวต่อผู้ใช้)</h3><p class="info">กรอก Web App URL และรหัส/อีเมลผู้ใช้ ระบบจะสร้างชีตส่วนตัวให้ผู้ใช้แต่ละคนและส่งข้อมูลสลิปที่บันทึกไปลงชีตอัตโนมัติ</p><label>Web App URL (/exec)</label><input id="gsWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"><label>Token</label><input id="gsToken" type="password" placeholder="รหัส Token ให้ตรงกับ Apps Script"><label>อีเมลหรือรหัสผู้ใช้ (User Key)</label><input id="gsUserKey" type="text" placeholder="เช่น user01 หรือ name@example.com"><button class="primary" style="margin-top:12px" onclick="saveSheetSyncSettings()">บันทึกการตั้งค่า Sheet</button><div id="gsStatus" class="info" style="margin-top:10px"></div></div>
+<div class="card"><h3>ตัวเลือก: เก็บข้อมูลใน Google Sheet ของคุณ</h3><p class="info"><strong>ไม่เลือกเชื่อมก็ได้:</strong> ใช้งานในเครื่องนี้ได้ทันที แต่ข้อมูลจะอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น หากเปิดที่เครื่องอื่นหรือล้างข้อมูลเบราว์เซอร์ ข้อมูลเดิมอาจไม่อยู่ (แนะนำให้กด Export JSON สำรองไว้)<br><strong>หากต้องการเก็บและดึงข้อมูลข้ามเครื่องด้วย Google Sheet:</strong><br>1. สร้างไฟล์ Google Sheet เปล่าๆ ของตัวเอง 1 ไฟล์<br>2. กด <strong>แชร์ (Share)</strong> แล้วตั้งเป็น <strong>Anyone with the link</strong> เป็น <strong>Editor</strong> แล้วคัดลอกลิงก์ชีต<br>3. วางลิงก์ชีตด้านล่าง แล้วกด <strong>บันทึกการตั้งค่า Sheet</strong> และกด <strong>ดึงข้อมูลจาก Google Sheet มาที่เครื่องนี้</strong> เมื่อเปิดเครื่องใหม่</p><label>ลิงก์ Google Sheet ของคุณ (ไม่บังคับ)</label><input id="gsSheetUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../edit"><label>Gateway URL (/exec)</label><input id="gsGatewayUrl" type="url" placeholder="ลิงก์ Web App ของผู้ดูแลระบบ"><label>Token</label><input id="gsToken" type="password" placeholder="รหัส Token (ถ้ามี)"><div class="actions" style="margin-top:12px"><button class="primary" style="flex:1" onclick="saveSheetSyncSettings()">บันทึกการตั้งค่า Sheet</button><button id="pullSheetBtn" style="flex:1" onclick="pullRecordsFromSheet()">↓ ดึงข้อมูลจาก Google Sheet มาที่เครื่องนี้</button></div><div id="gsStatus" class="info" style="margin-top:10px"></div></div>
 <div class="card"><h3 data-i18n="preferences">การแสดงผล</h3><label data-i18n="language">ภาษา / Language</label><select id="languageSelect" onchange="changeLanguage(this.value)"><option value="th">ไทย</option><option value="en">English</option></select><div class="row"><strong data-i18n="theme">ธีม</strong><button onclick="document.body.classList.toggle('dark')" data-i18n="themeToggle">สลับ Light / Dark</button></div></div>
 <div class="card"><h3 data-i18n="categories">จัดการหมวดหมู่</h3><p class="info" data-i18n="catHelp">เพิ่มหมวดหมู่ หรือเปลี่ยนชื่อหมวดหมู่ที่ใช้ในรายการได้</p><div id="categoryManager"></div><label data-i18n="newCategory">ชื่อหมวดหมู่ใหม่</label><input id="newCategory" placeholder="เช่น สัตว์เลี้ยง"><button class="primary" style="margin-top:10px" onclick="addCategory()" data-i18n="addCategory">เพิ่มหมวดหมู่</button></div>
 <div class="card"><h3 data-i18n="categoryRules">กฎจัดหมวดหมู่อัตโนมัติ</h3><p class="info" data-i18n="ruleHelp">เมื่อพบชื่อร้านที่ตรงกัน จะใช้หมวดหมู่ที่เลือก</p><div id="categoryRuleList"></div><label data-i18n="merchant">ชื่อร้าน / ผู้รับเงิน</label><input id="ruleMerchant" placeholder="เช่น Mezzo"><label data-i18n="category">หมวดหมู่</label><select id="ruleCategory"></select><button class="primary" style="margin-top:10px" onclick="addCategoryRule()" data-i18n="addRule">บันทึกกฎ</button></div>
 <div class="card"><h3 data-i18n="ignoreRules">กฎไม่นับรายจ่าย</h3><p class="info" data-i18n="ignoreHelp">รายการใหม่ที่ชื่อผู้รับเงินตรงกับกฎจะถูกไม่นับรวมโดยอัตโนมัติ</p><div id="ignoreRuleList"></div><label data-i18n="recipient">ชื่อผู้รับเงิน</label><input id="ignoreMerchant" placeholder="เช่น บัญชีของฉัน"><button class="primary" style="margin-top:10px" onclick="addIgnoreRule()" data-i18n="addIgnore">เพิ่มกฎไม่นับรวม</button></div>
-<div class="card"><h3 data-i18n="localData">ข้อมูลในเครื่อง</h3><div class="row"><strong data-i18n="export">ส่งออกข้อมูล</strong><button onclick="exportData()">Export JSON</button></div><div class="row"><strong data-i18n="clear">ลบข้อมูลทั้งหมด</strong><button onclick="resetData()">Reset</button></div><p class="info" data-i18n="storageNote">ข้อมูลอยู่ใน IndexedDB ของ Browser นี้ การเปิดไฟล์จากตำแหน่งอื่นอาจไม่เห็นข้อมูลเดิม</p></div></section></div><div class="edit-overlay" id="widgetOverlay" role="dialog" aria-modal="true" aria-label="Customize widgets"><div class="edit-panel"><h2 data-i18n="customizeTitle">ปรับแต่ง Dashboard</h2><p class="info" data-i18n="customizeHelp">เลือกแสดงหรือซ่อน และเลื่อนลำดับ Widgets ได้</p><div id="widgetControls"></div><div class="edit-buttons"><button class="primary" onclick="closeWidgets()" data-i18n="done">เสร็จสิ้น</button></div></div></div><div class="edit-overlay" id="editOverlay" role="dialog" aria-modal="true" aria-label="แก้ไขรายการ"><div class="edit-panel"><h2>แก้ไขรายการ</h2><label>ร้านค้า / ผู้รับเงิน</label><input id="editName"><label>ยอดเงิน (บาท)</label><input id="editAmount" type="number" min="0" step="0.01"><label>หมวดหมู่</label><select id="editCategory"></select><div class="edit-buttons"><button onclick="closeEdit()">ยกเลิก</button><button class="primary" onclick="saveEdit()">บันทึกการแก้ไข</button></div></div></div><nav><button class="active" onclick="navigate('dashboard',this)"><span class="icon">⌂</span>ภาพรวม</button><button onclick="navigate('transactions',this)"><span class="icon">☷</span>รายการ</button><button onclick="navigate('scanner',this)"><span class="icon">▣</span>สแกน</button><button onclick="navigate('settings',this)"><span class="icon">⚙</span>ตั้งค่า</button></nav><script>
+<div class="card"><h3 data-i18n="localData">ข้อมูลในเครื่อง</h3><div class="row"><strong data-i18n="export">ส่งออกข้อมูล</strong><button onclick="exportData()">Export JSON</button></div><div class="row"><strong data-i18n="clear">ลบข้อมูลทั้งหมด</strong><button onclick="resetData()">Reset</button></div><p class="info" data-i18n="storageNote">ข้อมูลอยู่ใน IndexedDB ของ Browser นี้ การเปิดไฟล์จากตำแหน่งอื่นหรือเปิดที่เครื่องอื่นอาจไม่เห็นข้อมูลเดิม</p></div></section></div><div class="edit-overlay" id="widgetOverlay" role="dialog" aria-modal="true" aria-label="Customize widgets"><div class="edit-panel"><h2 data-i18n="customizeTitle">ปรับแต่ง Dashboard</h2><p class="info" data-i18n="customizeHelp">เลือกแสดงหรือซ่อน และเลื่อนลำดับ Widgets ได้</p><div id="widgetControls"></div><div class="edit-buttons"><button class="primary" onclick="closeWidgets()" data-i18n="done">เสร็จสิ้น</button></div></div></div><div class="edit-overlay" id="editOverlay" role="dialog" aria-modal="true" aria-label="แก้ไขรายการ"><div class="edit-panel"><h2>แก้ไขรายการ</h2><label>ร้านค้า / ผู้รับเงิน</label><input id="editName"><label>ยอดเงิน (บาท)</label><input id="editAmount" type="number" min="0" step="0.01"><label>หมวดหมู่</label><select id="editCategory"></select><div class="edit-buttons"><button onclick="closeEdit()">ยกเลิก</button><button class="primary" onclick="saveEdit()">บันทึกการแก้ไข</button></div></div></div><nav><button class="active" onclick="navigate('dashboard',this)"><span class="icon">⌂</span>ภาพรวม</button><button onclick="navigate('transactions',this)"><span class="icon">☷</span>รายการ</button><button onclick="navigate('scanner',this)"><span class="icon">▣</span>สแกน</button><button onclick="navigate('settings',this)"><span class="icon">⚙</span>ตั้งค่า</button></nav><script>
 const defaultCategories=['อาหารและเครื่องดื่ม','เดินทาง','ซื้อของ','ของใช้/ซูเปอร์มาร์เก็ต','บ้านและบิล','สุขภาพ','บันเทิง','การศึกษา','โอนเงิน','อื่น ๆ'];
 const getSetting=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('slipwise_'+key))??fallback}catch{return fallback}};
 const widgetNames={total:['ยอดใช้จ่ายรวม','Total spending'],metrics:['ตัวชี้วัด','Metrics'],trend:['กราฟแนวโน้ม','Spending trend'],categories:['หมวดหมู่','Categories'],recent:['รายการล่าสุด','Recent transactions']};
@@ -25,38 +25,100 @@ function renderWidgetControls(){const root=document.getElementById('widgetContro
 function saveWidgetSettings(){localStorage.setItem('slipwise_widgets',JSON.stringify(widgetState));applyWidgets()}
 
 let categories=getSetting('categories',defaultCategories),categoryRules=getSetting('categoryRules',[]),ignoreRules=getSetting('ignoreRules',[]),language=getSetting('language','th');
-let sheetSyncConfig=getSetting('sheetSync',{url:'',token:'',userKey:''});
+let sheetSyncConfig=getSetting('sheetSync',{sheetUrl:'',gatewayUrl:'',token:''});
 function loadSheetSyncInputs(){
- const u=document.getElementById('gsWebAppUrl'),t=document.getElementById('gsToken'),k=document.getElementById('gsUserKey'),s=document.getElementById('gsStatus');
- if(u)u.value=sheetSyncConfig.url||'';
- if(t)t.value=sheetSyncConfig.token||'';
- if(k)k.value=sheetSyncConfig.userKey||'';
- if(s)s.textContent=(sheetSyncConfig.url&&sheetSyncConfig.userKey)?`พร้อมซิงก์สำหรับผู้ใช้: ${sheetSyncConfig.userKey}`:'ยังไม่ได้ตั้งค่า Web App URL หรือรหัสผู้ใช้ (ข้อมูลยังเก็บในเครื่องตามปกติ)';
+ const sh=document.getElementById('gsSheetUrl'),gw=document.getElementById('gsGatewayUrl'),tk=document.getElementById('gsToken'),st=document.getElementById('gsStatus');
+ if(sh)sh.value=sheetSyncConfig.sheetUrl||'';
+ if(gw)gw.value=sheetSyncConfig.gatewayUrl||'';
+ if(tk)tk.value=sheetSyncConfig.token||'';
+ if(st){
+  if(sheetSyncConfig.sheetUrl&&sheetSyncConfig.gatewayUrl)st.textContent='เปิดใช้งานซิงก์ไป Google Sheet ของคุณแล้ว • หากเปิดเครื่องใหม่สามารถกด "ดึงข้อมูลจาก Google Sheet มาที่เครื่องนี้" ได้';
+  else st.textContent='เก็บข้อมูลในเครื่องนี้เป็นหลัก • หากเปิดที่เครื่องอื่นข้อมูลอาจไม่อยู่ เว้นแต่จะเชื่อม Google Sheet หรือ Export JSON';
+ }
 }
 function saveSheetSyncSettings(){
- const url=(document.getElementById('gsWebAppUrl')?.value||'').trim();
+ const sheetUrl=(document.getElementById('gsSheetUrl')?.value||'').trim();
+ const gatewayUrl=(document.getElementById('gsGatewayUrl')?.value||'').trim();
  const token=(document.getElementById('gsToken')?.value||'').trim();
- const userKey=(document.getElementById('gsUserKey')?.value||'').trim();
- sheetSyncConfig={url,token,userKey};
+ sheetSyncConfig={sheetUrl,gatewayUrl,token};
  localStorage.setItem('slipwise_sheetSync',JSON.stringify(sheetSyncConfig));
  loadSheetSyncInputs();
 }
 async function syncRecordsToSheet(records){
  const list=Array.isArray(records)?records.filter(Boolean):[];
- if(!list.length||!sheetSyncConfig.url||!sheetSyncConfig.userKey)return;
+ if(!list.length||!sheetSyncConfig.sheetUrl||!sheetSyncConfig.gatewayUrl)return;
  try{
-  await fetch(sheetSyncConfig.url,{
+  await fetch(sheetSyncConfig.gatewayUrl,{
    method:'POST',
    mode:'no-cors',
    headers:{'Content-Type':'text/plain;charset=utf-8'},
    body:JSON.stringify({
     token:sheetSyncConfig.token||'',
-    userKey:sheetSyncConfig.userKey,
-    userLabel:sheetSyncConfig.userKey,
+    sheetUrl:sheetSyncConfig.sheetUrl,
     items:list
    })
   });
  }catch(e){console.warn('Google Sheet sync failed',e)}
+}
+async function pullRecordsFromSheet(){
+ const sheetUrl=(document.getElementById('gsSheetUrl')?.value||'').trim()||sheetSyncConfig.sheetUrl;
+ const gatewayUrl=(document.getElementById('gsGatewayUrl')?.value||'').trim()||sheetSyncConfig.gatewayUrl;
+ const token=(document.getElementById('gsToken')?.value||'').trim()||sheetSyncConfig.token;
+ const st=document.getElementById('gsStatus');
+ const btn=document.getElementById('pullSheetBtn');
+ if(!sheetUrl||!gatewayUrl){
+  if(st)st.textContent='กรุณากรอก "ลิงก์ Google Sheet ของคุณ" และ "Gateway URL (/exec)" ก่อนดึงข้อมูล';
+  return;
+ }
+ sheetSyncConfig={sheetUrl,gatewayUrl,token};
+ localStorage.setItem('slipwise_sheetSync',JSON.stringify(sheetSyncConfig));
+ if(btn)btn.disabled=true;
+ if(st)st.textContent='กำลังดึงข้อมูลจาก Google Sheet...';
+ try{
+  const url=new URL(gatewayUrl);
+  url.searchParams.set('sheetUrl',sheetUrl);
+  if(token)url.searchParams.set('token',token);
+  const res=await fetch(url.toString(),{method:'GET'});
+  const payload=await res.json();
+  if(!payload||!payload.ok)throw new Error(payload&&payload.error?payload.error:'ไม่สามารถดึงข้อมูลจากชีตได้');
+  const incoming=Array.isArray(payload.items)?payload.items:[];
+  await dbReady;
+  const knownKeys=new Set(data.map(transactionKey));
+  let added=0;
+  for(const rawItem of incoming){
+   const amt=Number(rawItem.amount);
+   const record={
+    id:String(rawItem.id||(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random())),
+    date:String(rawItem.date||'').trim(),
+    time:String(rawItem.time||'').trim(),
+    name:String(rawItem.name||'ไม่ทราบผู้รับเงิน').trim()||'ไม่ทราบผู้รับเงิน',
+    amount:Number.isFinite(amt)?amt:0,
+    fee:Number(rawItem.fee)||0,
+    ref:String(rawItem.ref||'').trim(),
+    category:String(rawItem.category||'อื่น ๆ').trim()||'อื่น ๆ',
+    bank:String(rawItem.bank||'').trim(),
+    excluded:Boolean(rawItem.excluded)
+   };
+   if(!record.date||record.amount<=0)continue;
+   if(!categories.includes(record.category))categories.push(record.category);
+   applyRules(record);
+   const key=transactionKey(record);
+   if(knownKeys.has(key))continue;
+   knownKeys.add(key);
+   data.push(record);
+   added++;
+  }
+  data.sort((a,b)=>b.date.localeCompare(a.date));
+  persistSettings();
+  await persistTransactions();
+  renderSettings();
+  render();
+  if(st)st.textContent=`ดึงข้อมูลสำเร็จ • เพิ่มรายการใหม่เข้าเครื่องนี้ ${added} รายการ (รวมทั้งหมด ${data.length} รายการ)`;
+ }catch(err){
+  if(st)st.textContent='ดึงข้อมูลไม่สำเร็จ: '+(err&&err.message?err.message:String(err));
+ }finally{
+  if(btn)btn.disabled=false;
+ }
 }
 const persistSettings=()=>{localStorage.setItem('slipwise_categories',JSON.stringify(categories));localStorage.setItem('slipwise_categoryRules',JSON.stringify(categoryRules));localStorage.setItem('slipwise_ignoreRules',JSON.stringify(ignoreRules))};
 const normName=s=>String(s||'').trim().toLocaleLowerCase();
@@ -139,8 +201,8 @@ const dbReady=new Promise((resolve,reject)=>{
 async function loadTransactions(){try{const d=await dbReady;const tx=d.transaction('transactions','readonly');const req=tx.objectStore('transactions').getAll();req.onsuccess=()=>{data=req.result.sort((a,b)=>b.date.localeCompare(a.date));render()}}catch(e){alert('ไม่สามารถเปิดฐานข้อมูลในเครื่อง: '+e.message)}}
 async function persistTransactions(){const d=await dbReady;return new Promise((resolve,reject)=>{const tx=d.transaction('transactions','readwrite');const store=tx.objectStore('transactions');store.clear();data.forEach(x=>store.put(x));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 function transactionKey(x){
- if(x.ref)return ['REF',x.ref.trim().toUpperCase()].join('|');
- return [x.date,x.amount.toFixed(2),x.name.trim().toLowerCase(),x.time||''].join('|');
+ if(x.ref)return ['REF',String(x.ref).trim().toUpperCase()].join('|');
+ return [String(x.date||''),Number(x.amount||0).toFixed(2),String(x.name||'').trim().toLowerCase(),String(x.time||'')].join('|');
 }
 async function storeSlip(x,options={}){
  const {skipSync=false,collectSaved=null}=options;
